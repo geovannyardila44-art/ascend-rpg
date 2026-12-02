@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+                            <!DOCTYPE html>
 <html lang="es" class="dark">
 <head>
     <meta charset="UTF-8">
@@ -131,6 +131,90 @@
     <!-- Notificación Toast Flotante -->
     <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
+    <!-- MODAL DE MODO ATADURA / ENFOQUE ACTIVO -->
+    <div id="focus-lock-modal" class="fixed inset-0 z-[95] hidden items-center justify-center bg-black/95 backdrop-blur-md p-4">
+        <div class="glass-card max-w-md w-full rounded-3xl p-6 sm:p-8 text-center border-2 border-cyan-400/60 relative overflow-hidden">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cyan-500/20 border border-cyan-500/40 text-cyan-300 text-[11px] font-mono font-bold tracking-widest uppercase mb-4">
+                <i data-lucide="lock" class="w-3.5 h-3.5"></i>
+                <span>MODO ATADURA ACTIVO</span>
+            </div>
+            <h2 id="focus-modal-title" class="text-xl sm:text-2xl font-black text-white mb-2">ENTRENAMIENTO</h2>
+            <p id="focus-modal-stat" class="text-xs font-mono uppercase text-zinc-400 mb-6">PILAR FÍSICO · +40 XP</p>
+
+            <div class="my-6 py-6 rounded-2xl bg-zinc-950/90 border border-zinc-800">
+                <div id="focus-countdown-display" class="text-5xl sm:text-6xl font-mono font-black text-cyan-400 tracking-wider">05:00</div>
+                <p class="text-[11px] text-zinc-500 font-mono mt-2">TIEMPO RESTANTE PARA DESBLOQUEAR XP</p>
+            </div>
+
+            <p class="text-xs text-zinc-400 mb-6 leading-relaxed">
+                Mantén el enfoque. El botón de completar permanecerá bloqueado hasta que finalice el tiempo comprometido.
+            </p>
+
+            <div class="flex flex-col gap-2.5">
+                <button id="focus-claim-btn" disabled onclick="claimFocusedMission()" class="w-full py-3.5 px-6 rounded-2xl bg-zinc-800 text-zinc-500 font-black text-sm tracking-wide transition-all flex items-center justify-center gap-2 cursor-not-allowed">
+                    <i data-lucide="lock" class="w-4 h-4"></i>
+                    <span id="focus-claim-btn-text">BLOQUEADO HASTA FINALIZAR</span>
+                </button>
+                <button onclick="minimizeFocusModal()" class="w-full py-2.5 px-4 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-zinc-300 font-mono text-xs border border-zinc-800 transition">
+                    Minimizar (el contador sigue corriendo)
+                </button>
+                <button onclick="abortFocusTimer()" class="w-full py-2 px-4 text-rose-400/80 hover:text-rose-400 font-mono text-[11px] transition">
+                    Abandonar intento
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL GENERADOR AUTOMÁTICO DE MISIONES -->
+    <div id="generator-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/85 backdrop-blur-sm p-4 overflow-y-auto">
+        <div class="glass-card max-w-lg w-full rounded-3xl p-6 sm:p-7 border border-indigo-500/40 my-auto">
+            <div class="flex items-center justify-between mb-4 pb-3 border-b border-zinc-800">
+                <div class="flex items-center gap-2.5">
+                    <div class="p-2 rounded-xl bg-indigo-500/15 text-indigo-400">
+                        <i data-lucide="wand-2" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-base sm:text-lg font-black text-white">GENERADOR DE RUTINA RPG</h3>
+                        <p class="text-[11px] text-zinc-400">Asigna misiones automáticas con tiempos de atadura</p>
+                    </div>
+                </div>
+                <button onclick="closeGeneratorModal()" class="p-2 rounded-xl bg-zinc-900 text-zinc-400 hover:text-white">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-xs font-mono text-zinc-400 uppercase mb-1.5">1. Elige tu Arquetipo / Enfoque</label>
+                    <select id="gen-archetype" class="w-full bg-zinc-950 border border-zinc-700 rounded-xl px-3.5 py-2.5 text-sm text-white font-semibold outline-none focus:border-cyan-400">
+                        <option value="student_athlete">Estudiante &amp; Atleta (Estudio profundo + Deporte)</option>
+                        <option value="developer">Arquitecto de Código (Deep Work + Salud postural)</option>
+                        <option value="spartan">Modo Espartano (Alta exigencia en los 4 pilares)</option>
+                        <option value="starter">Inicio Rápido (Hábitos ligeros de 5-15 min)</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-mono text-zinc-400 uppercase mb-1.5">2. Nivel de Exigencia (Atadura)</label>
+                    <select id="gen-intensity" class="w-full bg-zinc-950 border border-zinc-700 rounded-xl px-3.5 py-2.5 text-sm text-white font-semibold outline-none focus:border-cyan-400">
+                        <option value="1">Normal (Tiempos estándar de 10 a 30 min)</option>
+                        <option value="1.5">Intenso (Tiempos extendidos +20% XP)</option>
+                    </select>
+                </div>
+
+                <div class="flex items-center gap-2 pt-1">
+                    <input type="checkbox" id="gen-replace-existing" class="rounded bg-zinc-900 border-zinc-700 text-cyan-500">
+                    <label for="gen-replace-existing" class="text-xs text-zinc-300">Reemplazar mis misiones actuales con esta rutina</label>
+                </div>
+
+                <button onclick="generatePersonalizedQuests()" class="w-full py-3.5 px-6 rounded-2xl bg-gradient-to-r from-indigo-500 to-cyan-500 hover:opacity-95 text-zinc-950 font-black text-sm tracking-wide transition active:scale-95 flex items-center justify-center gap-2">
+                    <i data-lucide="sparkles" class="w-4 h-4"></i>
+                    <span>GENERAR MISIONES AHORA</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
     <!-- MODAL DE IDENTIDAD / NICKNAME -->
     <div id="nickname-modal" class="fixed inset-0 z-[90] hidden items-center justify-center bg-black/90 backdrop-blur-md p-4">
         <div class="glass-card max-w-md w-full rounded-3xl p-6 sm:p-8 border border-cyan-500/40 text-center">
@@ -168,13 +252,11 @@
             </div>
 
             <div class="space-y-5 max-h-[65vh] overflow-y-auto pr-1">
-                <!-- Temas Visuales (Skins) -->
                 <div>
                     <h4 class="text-xs font-mono font-bold uppercase tracking-wider text-cyan-400 mb-2.5">Temas Visuales de Interfaz (Skins)</h4>
                     <div id="skins-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
                 </div>
 
-                <!-- Títulos Equipables -->
                 <div>
                     <h4 class="text-xs font-mono font-bold uppercase tracking-wider text-purple-400 mb-2.5">Títulos de Perfil</h4>
                     <div id="titles-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
@@ -202,12 +284,12 @@
             <h2 id="alarm-modal-title" class="text-2xl sm:text-3xl font-black text-white tracking-tight mb-2">ENTRENAMIENTO DE VÓLEY</h2>
             <p id="alarm-modal-stat" class="text-xs font-mono uppercase tracking-wider text-zinc-400 mb-6">PILAR FÍSICO · RECOMPENSA: +40 XP</p>
             <div class="bg-zinc-950/90 border border-zinc-800 rounded-2xl p-3.5 mb-6 text-xs text-zinc-300 leading-relaxed">
-                "El sistema exige disciplina. Esta alerta permanecerá activa en tu pantalla hasta que ejecutes y confirmes tu misión."
+                "El sistema exige disciplina. Inicia el temporizador de compromiso o completa la misión."
             </div>
             <div class="flex flex-col gap-3">
                 <button id="alarm-complete-btn" onclick="completeActiveAlarmQuest()" class="w-full py-4 px-6 rounded-2xl bg-gradient-to-r from-cyan-400 to-emerald-400 hover:from-cyan-300 hover:to-emerald-300 text-zinc-950 font-black text-sm tracking-wide transition-all shadow-lg shadow-cyan-500/25 active:scale-95 flex items-center justify-center gap-2">
-                    <i data-lucide="check-circle-2" class="w-5 h-5 stroke-[2.5]"></i>
-                    <span id="alarm-complete-btn-text">COMPLETAR MISIÓN (+40 XP)</span>
+                    <i data-lucide="play" class="w-5 h-5 stroke-[2.5]"></i>
+                    <span id="alarm-complete-btn-text">INICIAR MISIÓN (+40 XP)</span>
                 </button>
                 <button onclick="snoozeActiveAlarm()" class="w-full py-2.5 px-4 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-zinc-400 hover:text-zinc-200 font-mono text-xs border border-zinc-800 transition">
                     Posponer 5 minutos
@@ -314,16 +396,16 @@
                     <span id="live-clock" class="font-mono text-sm sm:text-base font-black text-cyan-400 tracking-wider">00:00:00</span>
                 </div>
 
-                <!-- Indicador de Sincronización Firebase -->
                 <div id="cloud-sync-badge" class="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-zinc-950 border border-zinc-800 text-[11px] font-mono text-zinc-400">
                     <i data-lucide="cloud" class="w-3.5 h-3.5 text-cyan-400"></i>
                     <span id="cloud-sync-text">Conectando...</span>
                 </div>
 
-                <div class="hidden md:block text-xs text-zinc-400">
-                    <span class="text-zinc-500">Alarma:</span>
-                    <span id="next-alarm-indicator" class="font-mono font-bold text-cyan-400">05:00 hrs</span>
-                </div>
+                <!-- Banner mini si hay un temporizador activo minimizado -->
+                <button id="active-timer-pill" onclick="openFocusModal()" class="hidden items-center gap-1.5 px-3 py-1 rounded-xl bg-cyan-500/20 border border-cyan-400 text-xs font-mono font-bold text-cyan-300 animate-pulse">
+                    <i data-lucide="timer" class="w-3.5 h-3.5"></i>
+                    <span id="active-timer-pill-text">00:00</span>
+                </button>
             </div>
 
             <div class="flex flex-wrap items-center gap-2">
@@ -409,7 +491,7 @@
             </div>
         </header>
 
-        <!-- NAVEGACIÓN DE PESTAÑAS: MI ASCENSO vs SALÓN DE LOS 4 PILARES (RANKING Y RAID) -->
+        <!-- NAVEGACIÓN DE PESTAÑAS -->
         <div class="flex items-center gap-2 mb-6 bg-zinc-900/90 p-1.5 rounded-2xl border border-zinc-800 max-w-md">
             <button onclick="switchMainTab('personal')" id="tab-btn-personal" class="flex-1 py-2.5 px-4 rounded-xl text-xs sm:text-sm font-extrabold bg-gradient-to-r from-cyan-500 to-indigo-500 text-zinc-950 shadow transition flex items-center justify-center gap-2">
                 <i data-lucide="swords" class="w-4 h-4"></i>
@@ -467,19 +549,25 @@
                 <div class="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-4" id="stats-overview-grid"></div>
             </div>
 
-            <!-- Filtro de Misiones -->
-            <div class="mb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <!-- Filtro de Misiones + Generador Automático -->
+            <div class="mb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div>
                     <h2 class="text-lg font-black text-white tracking-tight flex items-center gap-2">
                         <i data-lucide="swords" class="w-5 h-5 text-indigo-400"></i>
-                        MISIONES DIARIAS Y HÁBITOS
+                        MISIONES DIARIAS Y MODO ATADURA
                     </h2>
-                    <p class="text-xs text-zinc-400">Completa tus misiones para subir de nivel y aportar XP a la incursión grupal.</p>
+                    <p class="text-xs text-zinc-400">Las misiones con temporizador requieren cumplir su duración antes de reclamar XP.</p>
                 </div>
-                <div class="flex items-center gap-1.5 bg-zinc-900/90 p-1 rounded-xl border border-zinc-800 self-start">
-                    <button onclick="setFilter('all')" id="filter-all" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-indigo-600 text-white shadow transition">Todas</button>
-                    <button onclick="setFilter('pending')" id="filter-pending" class="px-3 py-1.5 rounded-lg text-xs font-bold text-zinc-400 hover:text-white transition">Pendientes</button>
-                    <button onclick="setFilter('completed')" id="filter-completed" class="px-3 py-1.5 rounded-lg text-xs font-bold text-zinc-400 hover:text-white transition">Completadas</button>
+                <div class="flex flex-wrap items-center gap-2 self-start">
+                    <button onclick="openGeneratorModal()" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-indigo-500/20 hover:bg-indigo-500/30 border border-indigo-400/40 text-xs font-bold text-indigo-300 transition active:scale-95">
+                        <i data-lucide="wand-2" class="w-3.5 h-3.5"></i>
+                        <span>Generar Rutina</span>
+                    </button>
+                    <div class="flex items-center gap-1.5 bg-zinc-900/90 p-1 rounded-xl border border-zinc-800">
+                        <button onclick="setFilter('all')" id="filter-all" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-indigo-600 text-white shadow transition">Todas</button>
+                        <button onclick="setFilter('pending')" id="filter-pending" class="px-3 py-1.5 rounded-lg text-xs font-bold text-zinc-400 hover:text-white transition">Pendientes</button>
+                        <button onclick="setFilter('completed')" id="filter-completed" class="px-3 py-1.5 rounded-lg text-xs font-bold text-zinc-400 hover:text-white transition">Completadas</button>
+                    </div>
                 </div>
             </div>
 
@@ -490,8 +578,6 @@
         <!-- VISTA 2: SALÓN DE LOS 4 PILARES (RANKING Y RAID GRUPAL)    -->
         <!-- ========================================================== -->
         <div id="view-social" class="hidden space-y-6">
-            
-            <!-- Misión Cooperativa (Raid Semanal) -->
             <div class="glass-card rounded-3xl p-6 border border-cyan-500/30 relative overflow-hidden">
                 <div class="absolute inset-0 bg-gradient-to-r from-cyan-500/10 via-indigo-500/5 to-purple-500/10 pointer-events-none"></div>
                 <div class="relative z-10">
@@ -520,7 +606,6 @@
                 </div>
             </div>
 
-            <!-- Coronas de los 4 Pilares (Líder actual por área) -->
             <div>
                 <h3 class="text-sm font-mono font-bold uppercase tracking-wider text-zinc-400 mb-3 flex items-center gap-2">
                     <i data-lucide="crown" class="w-4 h-4 text-amber-400"></i>
@@ -529,7 +614,6 @@
                 <div id="pillar-crowns-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"></div>
             </div>
 
-            <!-- Tabla de Clasificación por Constancia y Nivel -->
             <div class="glass-card rounded-3xl p-6 border border-zinc-800/90">
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-5 pb-4 border-b border-zinc-800">
                     <div>
@@ -559,7 +643,6 @@
         import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
         import { getFirestore, doc, setDoc, onSnapshot, collection, query } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-        // Configuración oficial de tu proyecto Firebase (ascend-rpg-c6132)
         const firebaseConfig = {
             apiKey: "AIzaSyDW-AfvB1nR7KjtOKy1Wn-AIbkyMksMHQE",
             authDomain: "ascend-rpg-c6132.firebaseapp.com",
@@ -578,10 +661,7 @@
         let allPlayersData = [];
         const RAID_GOAL_XP = 2500;
 
-        // ==========================================
-        // CONFIGURACIÓN Y ESTADO INICIAL DEL SISTEMA
-        // ==========================================
-        const STORAGE_KEY = 'ascend_rpg_habit_tracker_v3';
+        const STORAGE_KEY = 'ascend_rpg_habit_tracker_v4';
 
         const STAT_META = {
             physical: {
@@ -622,6 +702,37 @@
             { id: 'Monarca de la Disciplina', name: 'Monarca de la Disciplina', reqLevel: 10 }
         ];
 
+        // Plantillas para el Generador Automático de Misiones
+        const ARCHETYPE_TEMPLATES = {
+            student_athlete: [
+                { stat: 'physical', title: 'Entrenamiento explosivo / salto y resistencia', xp: 40, durationMinutes: 30, time: '06:00' },
+                { stat: 'physical', title: 'Movilidad articular y estiramiento profundo', xp: 20, durationMinutes: 10, time: '' },
+                { stat: 'mental', title: 'Bloque Deep Work: Cálculo / Resolución de problemas', xp: 45, durationMinutes: 45, time: '08:00' },
+                { stat: 'mental', title: 'Repaso activo sin distracciones', xp: 25, durationMinutes: 20, time: '' },
+                { stat: 'spiritual', title: 'Respiración consciente y silencio mental', xp: 30, durationMinutes: 10, time: '06:45' },
+                { stat: 'financial', title: 'Auditoría diaria de gastos y presupuesto', xp: 25, durationMinutes: 5, time: '20:00' }
+            ],
+            developer: [
+                { stat: 'physical', title: 'Rutina de fuerza funcional y postura', xp: 35, durationMinutes: 20, time: '07:00' },
+                { stat: 'mental', title: 'Sprint de programación sin teléfono', xp: 50, durationMinutes: 45, time: '09:00' },
+                { stat: 'mental', title: 'Lectura de documentación técnica o algoritmos', xp: 30, durationMinutes: 25, time: '' },
+                { stat: 'spiritual', title: 'Desconexión digital y meditación', xp: 30, durationMinutes: 15, time: '21:00' },
+                { stat: 'financial', title: 'Revisión de metas de ahorro e inversión', xp: 30, durationMinutes: 10, time: '' }
+            ],
+            spartan: [
+                { stat: 'physical', title: 'Sesión intensa de entrenamiento físico', xp: 50, durationMinutes: 45, time: '06:00' },
+                { stat: 'mental', title: 'Estudio o trabajo profundo ininterrumpido', xp: 50, durationMinutes: 60, time: '08:00' },
+                { stat: 'spiritual', title: 'Meditación estoica y journaling nocturno', xp: 35, durationMinutes: 15, time: '21:30' },
+                { stat: 'financial', title: 'Control estricto de gastos cero impulsos', xp: 35, durationMinutes: 5, time: '20:00' }
+            ],
+            starter: [
+                { stat: 'physical', title: '20 flexiones + estiramiento rápido', xp: 25, durationMinutes: 5, time: '07:00' },
+                { stat: 'mental', title: 'Lectura o estudio enfocado', xp: 25, durationMinutes: 15, time: '10:00' },
+                { stat: 'spiritual', title: '5 minutos de respiración y gratitud', xp: 20, durationMinutes: 5, time: '' },
+                { stat: 'financial', title: 'Anotar gastos del día', xp: 20, durationMinutes: 5, time: '20:00' }
+            ]
+        };
+
         const DEFAULT_STATE = {
             nickname: '',
             equippedSkin: 'default',
@@ -637,17 +748,17 @@
                 financial: { level: 1, xp: 0, totalXp: 0 }
             },
             quests: [
-                { id: 'q1', stat: 'physical', title: 'Entrenamiento intenso de vóley / salto', xp: 40, time: '05:00', alarmEnabled: true, completed: false },
-                { id: 'q2', stat: 'physical', title: 'Hidratación 2.5L y 8h de sueño reparador', xp: 25, time: '', alarmEnabled: false, completed: false },
-                { id: 'q3', stat: 'physical', title: 'Movilidad articular y estiramiento post-entreno', xp: 20, time: '', alarmEnabled: false, completed: false },
-                { id: 'q4', stat: 'mental', title: 'Bloque Deep Work: Matemática Aplicada', xp: 45, time: '08:00', alarmEnabled: true, completed: false },
-                { id: 'q5', stat: 'mental', title: 'Programar y construir proyectos de software', xp: 40, time: '16:00', alarmEnabled: false, completed: false },
-                { id: 'q6', stat: 'mental', title: 'Lectura técnica o resolución de problemas', xp: 25, time: '', alarmEnabled: false, completed: false },
-                { id: 'q7', stat: 'spiritual', title: '15 min de meditación / silencio consciente', xp: 30, time: '06:30', alarmEnabled: true, completed: false },
-                { id: 'q8', stat: 'spiritual', title: 'Journaling estoico y gratitud diaria', xp: 25, time: '21:30', alarmEnabled: false, completed: false },
-                { id: 'q9', stat: 'financial', title: 'Registrar todos los ingresos y gastos del día', xp: 25, time: '20:00', alarmEnabled: true, completed: false },
-                { id: 'q10', stat: 'financial', title: 'Aportar al fondo de ahorro / inversión', xp: 40, time: '', alarmEnabled: false, completed: false },
-                { id: 'q11', stat: 'financial', title: 'Cero compras impulsivas innecesarias', xp: 25, time: '', alarmEnabled: false, completed: false }
+                { id: 'q1', stat: 'physical', title: 'Entrenamiento intenso de vóley / salto', xp: 40, durationMinutes: 30, unlocked: false, time: '06:00', alarmEnabled: true, completed: false },
+                { id: 'q2', stat: 'physical', title: 'Hidratación 2.5L y 8h de sueño reparador', xp: 25, durationMinutes: 0, unlocked: true, time: '', alarmEnabled: false, completed: false },
+                { id: 'q3', stat: 'physical', title: 'Movilidad articular y estiramiento post-entreno', xp: 20, durationMinutes: 10, unlocked: false, time: '', alarmEnabled: false, completed: false },
+                { id: 'q4', stat: 'mental', title: 'Bloque Deep Work: Matemática Aplicada', xp: 45, durationMinutes: 45, unlocked: false, time: '08:00', alarmEnabled: true, completed: false },
+                { id: 'q5', stat: 'mental', title: 'Programar y construir proyectos de software', xp: 40, durationMinutes: 30, unlocked: false, time: '16:00', alarmEnabled: false, completed: false },
+                { id: 'q6', stat: 'mental', title: 'Lectura técnica o resolución de problemas', xp: 25, durationMinutes: 15, unlocked: false, time: '', alarmEnabled: false, completed: false },
+                { id: 'q7', stat: 'spiritual', title: '15 min de meditación / silencio consciente', xp: 30, durationMinutes: 15, unlocked: false, time: '06:30', alarmEnabled: true, completed: false },
+                { id: 'q8', stat: 'spiritual', title: 'Journaling estoico y gratitud diaria', xp: 25, durationMinutes: 5, unlocked: false, time: '21:30', alarmEnabled: false, completed: false },
+                { id: 'q9', stat: 'financial', title: 'Registrar todos los ingresos y gastos del día', xp: 25, durationMinutes: 5, unlocked: false, time: '20:00', alarmEnabled: true, completed: false },
+                { id: 'q10', stat: 'financial', title: 'Aportar al fondo de ahorro / inversión', xp: 40, durationMinutes: 0, unlocked: true, time: '', alarmEnabled: false, completed: false },
+                { id: 'q11', stat: 'financial', title: 'Cero compras impulsivas innecesarias', xp: 25, durationMinutes: 0, unlocked: true, time: '', alarmEnabled: false, completed: false }
             ]
         };
 
@@ -658,6 +769,182 @@
         let alarmAudioInterval = null;
         let deferredInstallPrompt = null;
         let swRegistration = null;
+
+        // Estado del Temporizador de Enfoque (Modo Atadura)
+        let activeFocusState = {
+            questId: null,
+            endTime: null,
+            intervalId: null,
+            finished: false
+        };
+
+        // ==========================================
+        // LÓGICA DEL MODO ATADURA (TEMPORIZADOR)
+        // ==========================================
+        function formatSeconds(sec) {
+            const m = Math.floor(Math.max(0, sec) / 60);
+            const s = Math.max(0, sec) % 60;
+            return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+        }
+
+        window.startFocusTimer = function(questId) {
+            const quest = appState.quests.find(q => q.id === questId);
+            if (!quest || quest.completed) return;
+
+            if (activeFocusState.intervalId) {
+                clearInterval(activeFocusState.intervalId);
+            }
+
+            const durationSec = (quest.durationMinutes || 5) * 60;
+            activeFocusState = {
+                questId: quest.id,
+                endTime: Date.now() + durationSec * 1000,
+                intervalId: null,
+                finished: false
+            };
+
+            const meta = STAT_META[quest.stat];
+            document.getElementById('focus-modal-title').textContent = quest.title.toUpperCase();
+            document.getElementById('focus-modal-stat').textContent = `PILAR ${meta.name.toUpperCase()} · +${quest.xp} XP`;
+
+            const claimBtn = document.getElementById('focus-claim-btn');
+            claimBtn.disabled = true;
+            claimBtn.className = 'w-full py-3.5 px-6 rounded-2xl bg-zinc-800 text-zinc-500 font-black text-sm tracking-wide transition-all flex items-center justify-center gap-2 cursor-not-allowed';
+            document.getElementById('focus-claim-btn-text').textContent = 'BLOQUEADO HASTA FINALIZAR';
+
+            openFocusModal();
+
+            const tick = () => {
+                const remaining = Math.ceil((activeFocusState.endTime - Date.now()) / 1000);
+                const formatted = formatSeconds(remaining);
+
+                document.getElementById('focus-countdown-display').textContent = formatted;
+                const pill = document.getElementById('active-timer-pill');
+                pill.classList.remove('hidden');
+                pill.classList.add('flex');
+                document.getElementById('active-timer-pill-text').textContent = formatted;
+
+                if (remaining <= 0) {
+                    clearInterval(activeFocusState.intervalId);
+                    activeFocusState.intervalId = null;
+                    activeFocusState.finished = true;
+
+                    quest.unlocked = true;
+                    saveState();
+                    renderAll();
+
+                    if ('vibrate' in navigator) navigator.vibrate([300, 150, 300]);
+                    playShortChime();
+
+                    claimBtn.disabled = false;
+                    claimBtn.className = 'w-full py-3.5 px-6 rounded-2xl bg-gradient-to-r from-emerald-400 to-cyan-400 hover:opacity-95 text-zinc-950 font-black text-sm tracking-wide transition-all flex items-center justify-center gap-2 shadow-lg shadow-emerald-500/25 cursor-pointer';
+                    document.getElementById('focus-claim-btn-text').textContent = `¡TIEMPO CUMPLIDO! RECLAMAR +${quest.xp} XP`;
+                    document.getElementById('active-timer-pill-text').textContent = '¡LISTO!';
+                    openFocusModal();
+                }
+            };
+
+            tick();
+            activeFocusState.intervalId = setInterval(tick, 500);
+        };
+
+        function playShortChime() {
+            try {
+                const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                const ctx = new AudioCtx();
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(880, ctx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(1318.5, ctx.currentTime + 0.25);
+                gain.gain.setValueAtTime(0.2, ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.4);
+                osc.connect(gain); gain.connect(ctx.destination);
+                osc.start(); osc.stop(ctx.currentTime + 0.4);
+            } catch (e) {}
+        }
+
+        window.openFocusModal = function() {
+            const modal = document.getElementById('focus-lock-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            lucide.createIcons();
+        };
+
+        window.minimizeFocusModal = function() {
+            const modal = document.getElementById('focus-lock-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        };
+
+        window.abortFocusTimer = function() {
+            if (activeFocusState.intervalId) clearInterval(activeFocusState.intervalId);
+            activeFocusState = { questId: null, endTime: null, intervalId: null, finished: false };
+            document.getElementById('active-timer-pill').classList.add('hidden');
+            document.getElementById('active-timer-pill').classList.remove('flex');
+            minimizeFocusModal();
+            showToast('Temporizador cancelado. La misión sigue bloqueada.', 'text-rose-400');
+        };
+
+        window.claimFocusedMission = function() {
+            if (!activeFocusState.questId || !activeFocusState.finished) return;
+            const qId = activeFocusState.questId;
+            activeFocusState = { questId: null, endTime: null, intervalId: null, finished: false };
+            document.getElementById('active-timer-pill').classList.add('hidden');
+            document.getElementById('active-timer-pill').classList.remove('flex');
+            minimizeFocusModal();
+            toggleQuest(qId);
+        };
+
+        // ==========================================
+        // GENERADOR AUTOMÁTICO DE MISIONES
+        // ==========================================
+        window.openGeneratorModal = function() {
+            const modal = document.getElementById('generator-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            lucide.createIcons();
+        };
+
+        window.closeGeneratorModal = function() {
+            const modal = document.getElementById('generator-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        };
+
+        window.generatePersonalizedQuests = function() {
+            const archKey = document.getElementById('gen-archetype').value;
+            const intensity = parseFloat(document.getElementById('gen-intensity').value) || 1;
+            const replace = document.getElementById('gen-replace-existing').checked;
+
+            const templates = ARCHETYPE_TEMPLATES[archKey] || ARCHETYPE_TEMPLATES.student_athlete;
+            const generated = templates.map((tpl, i) => {
+                const dur = Math.round(tpl.durationMinutes * intensity);
+                const xp = Math.round(tpl.xp * (intensity > 1 ? 1.2 : 1));
+                return {
+                    id: 'gen_' + Date.now() + '_' + i,
+                    stat: tpl.stat,
+                    title: tpl.title,
+                    xp: xp,
+                    durationMinutes: dur,
+                    unlocked: dur === 0,
+                    time: tpl.time || '',
+                    alarmEnabled: Boolean(tpl.time),
+                    completed: false
+                };
+            });
+
+            if (replace) {
+                appState.quests = generated;
+            } else {
+                appState.quests.push(...generated);
+            }
+
+            saveState();
+            renderAll();
+            closeGeneratorModal();
+            showToast(`✨ ${generated.length} misiones personalizadas generadas`, 'text-cyan-400');
+        };
 
         // ==========================================
         // SINCRONIZACIÓN CON FIREBASE FIRESTORE
@@ -717,7 +1004,6 @@
                 }
             });
 
-            // Escuchar en tiempo real a todos los jugadores en la colección 'players'
             const q = query(collection(db, 'players'));
             onSnapshot(q, (snapshot) => {
                 const list = [];
@@ -727,7 +1013,7 @@
                 allPlayersData = list;
                 document.getElementById('online-players-pill').textContent = Math.max(1, list.length);
                 renderSocialLeaderboard();
-                renderHeaderAndSummary(); // Actualiza bono x1.5 si se completó la Raid
+                renderHeaderAndSummary();
             }, (err) => {
                 console.warn('Esperando reglas Firestore:', err);
             });
@@ -755,7 +1041,7 @@
         };
 
         const SW_CODE = `
-            const CACHE_NAME = 'ascend-rpg-v3';
+            const CACHE_NAME = 'ascend-rpg-v4';
             self.addEventListener('install', (e) => { self.skipWaiting(); });
             self.addEventListener('activate', (e) => { e.waitUntil(clients.claim()); });
             self.addEventListener('fetch', (e) => {
@@ -878,7 +1164,9 @@
             document.getElementById('alarm-modal-time').textContent = isTest ? 'SIMULACIÓN DE ALARMA' : `${quest.time} HRS · ALARMA PROGRAMADA`;
             document.getElementById('alarm-modal-title').textContent = quest.title.toUpperCase();
             document.getElementById('alarm-modal-stat').textContent = `PILAR ${meta.name.toUpperCase()} · RECOMPENSA: +${quest.xp} XP`;
-            document.getElementById('alarm-complete-btn-text').textContent = `COMPLETAR MISIÓN (+${quest.xp} XP)`;
+            document.getElementById('alarm-complete-btn-text').textContent = quest.durationMinutes > 0 && !quest.unlocked
+                ? `INICIAR ATADURA (${quest.durationMinutes} MIN)`
+                : `COMPLETAR MISIÓN (+${quest.xp} XP)`;
             modal.classList.remove('hidden'); modal.classList.add('flex');
             lucide.createIcons();
         }
@@ -894,10 +1182,18 @@
         window.completeActiveAlarmQuest = function() {
             if (activeAlarmQuestId) {
                 const q = appState.quests.find(item => item.id === activeAlarmQuestId);
-                if (q && !q.completed) toggleQuest(q.id);
                 delete snoozedAlarms[activeAlarmQuestId];
+                closeSystemAlarmModal();
+                if (q && !q.completed) {
+                    if (q.durationMinutes > 0 && !q.unlocked) {
+                        startFocusTimer(q.id);
+                    } else {
+                        toggleQuest(q.id);
+                    }
+                }
+            } else {
+                closeSystemAlarmModal();
             }
-            closeSystemAlarmModal();
         };
 
         window.snoozeActiveAlarm = function() {
@@ -939,12 +1235,6 @@
                         }
                     }
                 });
-
-                const indicator = document.getElementById('next-alarm-indicator');
-                if (indicator) {
-                    const activeTimes = appState.quests.filter(q => !q.completed && q.alarmEnabled && q.time).map(q => q.time).sort();
-                    indicator.textContent = activeTimes.length ? `${activeTimes.find(t => t >= currentHHMM) || activeTimes[0]} hrs` : 'Ninguna';
-                }
             };
             updateClock();
             setInterval(updateClock, 1000);
@@ -955,12 +1245,16 @@
         // ==========================================
         function loadState() {
             try {
-                const saved = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('ascend_rpg_habit_tracker_v2');
+                const saved = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('ascend_rpg_habit_tracker_v3');
                 if (saved) {
                     const parsed = JSON.parse(saved);
                     const today = new Date().toDateString();
                     if (parsed.lastActiveDate && parsed.lastActiveDate !== today) {
-                        parsed.quests = parsed.quests.map(q => ({ ...q, completed: false }));
+                        parsed.quests = parsed.quests.map(q => ({
+                            ...q,
+                            completed: false,
+                            unlocked: (q.durationMinutes || 0) === 0
+                        }));
                         parsed.dailyBonusClaimed = false;
                         parsed.lastActiveDate = today;
                     }
@@ -1019,6 +1313,13 @@
             const quest = appState.quests.find(q => q.id === questId);
             if (!quest) return;
 
+            // Verificar Modo Atadura: si tiene duración y no ha sido desbloqueada, iniciar temporizador
+            const dur = quest.durationMinutes || 0;
+            if (!quest.completed && dur > 0 && !quest.unlocked) {
+                startFocusTimer(quest.id);
+                return;
+            }
+
             const statObj = appState.stats[quest.stat];
             const meta = STAT_META[quest.stat];
             const prevGlobalLevel = getGlobalProgress().level;
@@ -1061,6 +1362,7 @@
             } else {
                 const xpToRemove = quest.earnedXp || quest.xp;
                 quest.completed = false;
+                if (dur > 0) quest.unlocked = false; // Vuelve a requerir tiempo si se desmarca
                 statObj.xp -= xpToRemove;
                 statObj.totalXp = Math.max(0, statObj.totalXp - xpToRemove);
 
@@ -1079,27 +1381,52 @@
             event.preventDefault();
             const input = document.getElementById(`input-quest-${statKey}`);
             const xpSelect = document.getElementById(`select-xp-${statKey}`);
+            const durSelect = document.getElementById(`select-duration-${statKey}`);
             const timeInput = document.getElementById(`input-time-${statKey}`);
+
             const title = input.value.trim();
             const xp = parseInt(xpSelect.value, 10) || 25;
+            const durationMinutes = durSelect ? parseInt(durSelect.value, 10) : 0;
             const time = timeInput ? timeInput.value : '';
             if (!title) return;
 
             appState.quests.push({
                 id: 'q_' + Date.now() + '_' + Math.random().toString(36).substr(2, 5),
-                stat: statKey, title, xp, time, alarmEnabled: Boolean(time), completed: false
+                stat: statKey,
+                title,
+                xp,
+                durationMinutes,
+                unlocked: durationMinutes === 0,
+                time,
+                alarmEnabled: Boolean(time),
+                completed: false
             });
             input.value = '';
             if (timeInput) timeInput.value = '';
             saveState();
             renderAll();
-            showToast(`Misión añadida a ${STAT_META[statKey].name}`, STAT_META[statKey].colorText);
+            showToast(
+                durationMinutes > 0
+                    ? `🔒 Misión con atadura de ${durationMinutes} min añadida`
+                    : `Misión añadida a ${STAT_META[statKey].name}`,
+                STAT_META[statKey].colorText
+            );
+        };
+
+        window.updateQuestDuration = function(questId, newDuration) {
+            const quest = appState.quests.find(q => q.id === questId);
+            if (!quest) return;
+            const mins = parseInt(newDuration, 10) || 0;
+            quest.durationMinutes = mins;
+            quest.unlocked = mins === 0;
+            saveState();
+            renderAll();
         };
 
         window.toggleQuestAlarm = function(questId) {
             const quest = appState.quests.find(q => q.id === questId);
             if (!quest) return;
-            if (!quest.time) { quest.time = '05:00'; quest.alarmEnabled = true; }
+            if (!quest.time) { quest.time = '06:00'; quest.alarmEnabled = true; }
             else { quest.alarmEnabled = !quest.alarmEnabled; }
             saveState(); renderAll();
         };
@@ -1119,11 +1446,15 @@
         window.startNewDay = function() {
             const completedCount = appState.quests.filter(q => q.completed).length;
             if (completedCount > 0 && !appState.dailyBonusClaimed) appState.streak += 1;
-            appState.quests = appState.quests.map(q => ({ ...q, completed: false }));
+            appState.quests = appState.quests.map(q => ({
+                ...q,
+                completed: false,
+                unlocked: (q.durationMinutes || 0) === 0
+            }));
             appState.dailyBonusClaimed = false;
             appState.lastActiveDate = new Date().toDateString();
             saveState(); renderAll();
-            showToast('🌅 Nuevo día iniciado. Misiones listas.', 'text-amber-400');
+            showToast('🌅 Nuevo día iniciado. Ataduras reiniciadas.', 'text-amber-400');
         };
 
         window.setFilter = function(filterType) {
@@ -1259,7 +1590,6 @@
         // ==========================================
         function renderSocialLeaderboard() {
             const global = getGlobalProgress();
-            // Combinar datos de la nube con el jugador actual si aún no se refleja
             let players = [...allPlayersData];
             if (currentUserUid && appState.nickname && !players.some(p => p.uid === currentUserUid)) {
                 players.push({
@@ -1279,7 +1609,6 @@
                 });
             }
 
-            // 1. Actualizar Raid Grupal
             const collectiveXp = players.reduce((sum, p) => sum + (p.totalXp || 0), 0);
             const raidPct = Math.min(100, Math.round((collectiveXp / RAID_GOAL_XP) * 100));
             const raidDone = collectiveXp >= RAID_GOAL_XP;
@@ -1295,7 +1624,6 @@
                 badge.className = 'px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-cyan-500/20 text-cyan-300 border border-cyan-500/40';
             }
 
-            // 2. Coronas de Dominio por Pilar
             const crownKeys = ['physical', 'mental', 'spiritual', 'financial'];
             document.getElementById('pillar-crowns-grid').innerHTML = crownKeys.map(k => {
                 const meta = STAT_META[k];
@@ -1324,7 +1652,6 @@
                 `;
             }).join('');
 
-            // 3. Tabla de Constancia (Ordenada por Racha y luego XP Total)
             players.sort((a, b) => (b.streak - a.streak) || (b.totalXp - a.totalXp));
 
             document.getElementById('leaderboard-list').innerHTML = players.length > 0
@@ -1541,22 +1868,64 @@
                 if (appState.filter === 'completed') categoryQuests = categoryQuests.filter(q => q.completed);
 
                 const questsHtml = categoryQuests.length > 0 
-                    ? categoryQuests.map(q => `
-                        <div class="group flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 p-3 rounded-xl border transition-all ${
-                            q.completed ? 'bg-zinc-900/40 border-zinc-800/60 opacity-65' : 'bg-zinc-900/90 border-zinc-800 hover:border-zinc-700'
-                        }">
-                            <button onclick="toggleQuest('${q.id}', event)" class="flex items-center gap-3 flex-1 text-left min-w-0">
-                                <div class="w-6 h-6 rounded-lg flex items-center justify-center shrink-0 border transition-all ${
-                                    q.completed ? `${meta.colorBg} border-transparent text-zinc-950` : 'border-zinc-600 group-hover:border-zinc-400 bg-zinc-950'
-                                }">
-                                    ${q.completed ? '<i data-lucide="check" class="w-4 h-4 stroke-[3]"></i>' : ''}
-                                </div>
-                                <span class="text-sm font-medium truncate ${q.completed ? 'line-through text-zinc-500' : 'text-zinc-100'}">
-                                    ${escapeHtml(q.title)}
-                                </span>
-                            </button>
+                    ? categoryQuests.map(q => {
+                        const dur = q.durationMinutes || 0;
+                        const isLocked = !q.completed && dur > 0 && !q.unlocked;
 
-                            <div class="flex items-center justify-end gap-1.5 shrink-0 pl-9 sm:pl-0">
+                        return `
+                        <div class="group flex flex-col justify-between gap-2.5 p-3 rounded-xl border transition-all ${
+                            q.completed
+                                ? 'bg-zinc-900/40 border-zinc-800/60 opacity-65'
+                                : isLocked
+                                    ? 'bg-zinc-900/95 border-amber-500/25 hover:border-cyan-400/50'
+                                    : 'bg-zinc-900/90 border-zinc-800 hover:border-zinc-700'
+                        }">
+                            <div class="flex items-center justify-between gap-2">
+                                <button onclick="toggleQuest('${q.id}', event)" class="flex items-center gap-3 flex-1 text-left min-w-0">
+                                    <div class="w-6 h-6 rounded-lg flex items-center justify-center shrink-0 border transition-all ${
+                                        q.completed
+                                            ? `${meta.colorBg} border-transparent text-zinc-950`
+                                            : isLocked
+                                                ? 'border-amber-500/60 bg-amber-500/10 text-amber-400'
+                                                : 'border-zinc-600 group-hover:border-zinc-400 bg-zinc-950'
+                                    }">
+                                        ${q.completed
+                                            ? '<i data-lucide="check" class="w-4 h-4 stroke-[3]"></i>'
+                                            : isLocked
+                                                ? '<i data-lucide="lock" class="w-3.5 h-3.5"></i>'
+                                                : ''
+                                        }
+                                    </div>
+                                    <span class="text-sm font-medium truncate ${q.completed ? 'line-through text-zinc-500' : 'text-zinc-100'}">
+                                        ${escapeHtml(q.title)}
+                                    </span>
+                                </button>
+
+                                ${isLocked ? `
+                                    <button onclick="startFocusTimer('${q.id}')" class="px-2.5 py-1 rounded-lg bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-400/50 text-cyan-300 font-mono text-[11px] font-bold flex items-center gap-1 shrink-0 transition active:scale-95">
+                                        <i data-lucide="play" class="w-3 h-3"></i>
+                                        <span>${dur}m</span>
+                                    </button>
+                                ` : ''}
+                            </div>
+
+                            <div class="flex flex-wrap items-center justify-end gap-1.5 pt-1 border-t border-zinc-800/60">
+                                <!-- Selector de Atadura (Duración obligatoria) -->
+                                <div class="flex items-center gap-1 px-2 py-1 rounded-lg bg-zinc-950 border border-zinc-800 text-[11px] font-mono text-zinc-400" title="Tiempo de atadura">
+                                    <i data-lucide="timer" class="w-3 h-3 ${dur > 0 ? 'text-amber-400' : 'text-zinc-600'}"></i>
+                                    <select onchange="updateQuestDuration('${q.id}', this.value)" class="bg-transparent outline-none cursor-pointer text-[11px] text-zinc-300">
+                                        <option value="0" ${dur === 0 ? 'selected' : ''}>Libre</option>
+                                        <option value="5" ${dur === 5 ? 'selected' : ''}>5 min</option>
+                                        <option value="10" ${dur === 10 ? 'selected' : ''}>10 min</option>
+                                        <option value="15" ${dur === 15 ? 'selected' : ''}>15 min</option>
+                                        <option value="20" ${dur === 20 ? 'selected' : ''}>20 min</option>
+                                        <option value="30" ${dur === 30 ? 'selected' : ''}>30 min</option>
+                                        <option value="45" ${dur === 45 ? 'selected' : ''}>45 min</option>
+                                        <option value="60" ${dur === 60 ? 'selected' : ''}>60 min</option>
+                                    </select>
+                                </div>
+
+                                <!-- Alarma -->
                                 <div class="flex items-center gap-1 px-2 py-1 rounded-lg border text-[11px] font-mono ${
                                     q.alarmEnabled && q.time ? 'bg-cyan-500/10 border-cyan-500/35 text-cyan-300' : 'bg-zinc-950 border-zinc-800 text-zinc-500'
                                 }">
@@ -1565,13 +1934,14 @@
                                     </button>
                                     <input type="time" value="${q.time || ''}" onchange="updateQuestTime('${q.id}', this.value)" class="bg-transparent text-[11px] font-mono outline-none w-[62px] cursor-pointer [color-scheme:dark]" />
                                 </div>
+
                                 <span class="text-xs font-mono font-bold px-2 py-1 rounded-md ${meta.colorBgSoft} ${meta.colorText}">+${q.xp} XP</span>
                                 <button onclick="deleteQuest('${q.id}')" class="p-1.5 text-zinc-600 hover:text-rose-400 rounded-lg hover:bg-zinc-800 transition">
                                     <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
                                 </button>
                             </div>
                         </div>
-                    `).join('')
+                    `}).join('')
                     : `<div class="text-center py-6 text-xs text-zinc-500 border border-dashed border-zinc-800 rounded-xl">No hay misiones en esta vista.</div>`;
 
                 return `
@@ -1591,16 +1961,28 @@
 
                         <form onsubmit="addCustomQuest('${key}', event)" class="flex flex-col gap-2 pt-3 border-t border-zinc-800/80">
                             <input type="text" id="input-quest-${key}" placeholder="Nueva misión ${meta.name.toLowerCase()}..." required maxlength="80" class="w-full bg-zinc-950 border border-zinc-800 focus:border-cyan-500 rounded-xl px-3.5 py-2 text-xs text-white placeholder-zinc-500 outline-none transition" />
-                            <div class="flex flex-wrap sm:flex-nowrap gap-2">
-                                <div class="flex items-center gap-1.5 bg-zinc-950 border border-zinc-800 rounded-xl px-2.5 py-1.5 text-xs text-zinc-400">
-                                    <i data-lucide="clock" class="w-3.5 h-3.5 text-cyan-400"></i>
-                                    <input type="time" id="input-time-${key}" class="bg-transparent font-mono text-xs text-zinc-200 outline-none [color-scheme:dark]" />
+                            <div class="grid grid-cols-2 sm:flex gap-2">
+                                <div class="flex items-center gap-1.5 bg-zinc-950 border border-zinc-800 rounded-xl px-2.5 py-1.5 text-xs text-zinc-400" title="Duración obligatoria (Modo Atadura)">
+                                    <i data-lucide="lock" class="w-3.5 h-3.5 text-amber-400 shrink-0"></i>
+                                    <select id="select-duration-${key}" class="bg-transparent font-mono text-xs text-zinc-200 outline-none w-full">
+                                        <option value="0">Sin atadura</option>
+                                        <option value="5">5 min</option>
+                                        <option value="10" selected>10 min</option>
+                                        <option value="15">15 min</option>
+                                        <option value="25">25 min</option>
+                                        <option value="45">45 min</option>
+                                        <option value="60">60 min</option>
+                                    </select>
                                 </div>
-                                <select id="select-xp-${key}" class="flex-1 bg-zinc-950 border border-zinc-800 rounded-xl px-2.5 py-2 text-xs font-mono text-zinc-300 outline-none">
-                                    <option value="15">+15 XP (Fácil)</option>
-                                    <option value="25" selected>+25 XP (Normal)</option>
-                                    <option value="40">+40 XP (Difícil)</option>
-                                    <option value="60">+60 XP (Épica)</option>
+                                <div class="flex items-center gap-1.5 bg-zinc-950 border border-zinc-800 rounded-xl px-2.5 py-1.5 text-xs text-zinc-400">
+                                    <i data-lucide="clock" class="w-3.5 h-3.5 text-cyan-400 shrink-0"></i>
+                                    <input type="time" id="input-time-${key}" class="bg-transparent font-mono text-xs text-zinc-200 outline-none [color-scheme:dark] w-full" />
+                                </div>
+                                <select id="select-xp-${key}" class="bg-zinc-950 border border-zinc-800 rounded-xl px-2.5 py-2 text-xs font-mono text-zinc-300 outline-none">
+                                    <option value="15">+15 XP</option>
+                                    <option value="25" selected>+25 XP</option>
+                                    <option value="40">+40 XP</option>
+                                    <option value="60">+60 XP</option>
                                 </select>
                                 <button type="submit" class="px-3.5 py-2 rounded-xl ${meta.colorBg} hover:opacity-90 text-zinc-950 font-extrabold text-xs flex items-center justify-center gap-1 transition active:scale-95 shrink-0">
                                     <i data-lucide="plus" class="w-4 h-4 stroke-[2.5]"></i>
