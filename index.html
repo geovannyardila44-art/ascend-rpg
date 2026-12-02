@@ -1,4 +1,4 @@
-                            <!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="es" class="dark">
 <head>
     <meta charset="UTF-8">
@@ -131,6 +131,53 @@
     <!-- Notificación Toast Flotante -->
     <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
+    <!-- MODAL DE BITÁCORA DE EVIDENCIA (ESCRITURA POR DIFICULTAD) -->
+    <div id="journal-evidence-modal" class="fixed inset-0 z-[96] hidden items-center justify-center bg-black/95 backdrop-blur-md p-4 overflow-y-auto">
+        <div class="glass-card max-w-xl w-full rounded-3xl p-6 sm:p-8 border-2 border-purple-400/50 my-auto">
+            <div class="flex items-center justify-between mb-3">
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-purple-500/20 border border-purple-500/40 text-purple-300 text-[11px] font-mono font-bold uppercase">
+                    <i data-lucide="feather" class="w-3.5 h-3.5"></i>
+                    <span>BITÁCORA DE EVIDENCIA REQUERIDA</span>
+                </div>
+                <button onclick="closeJournalEvidenceModal()" class="p-2 rounded-xl bg-zinc-900 text-zinc-400 hover:text-white">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+
+            <h2 id="journal-modal-title" class="text-xl sm:text-2xl font-black text-white mb-1">BLOQUE DEEP WORK</h2>
+            <p id="journal-modal-subtitle" class="text-xs font-mono text-zinc-400 mb-4">PILAR MENTAL · DIFICULTAD NORMAL · MÍNIMO 60 PALABRAS</p>
+
+            <div id="journal-prompt-box" class="p-3 rounded-xl bg-zinc-950/90 border border-zinc-800 text-xs text-zinc-300 mb-4 leading-relaxed">
+                Resume lo que estudiaste, resolviste o aplicaste. Al superar el mínimo de palabras se habilitará el botón, pero puedes escribir todo lo que desees.
+            </div>
+
+            <div class="relative mb-3">
+                <textarea id="journal-textarea" rows="7" oninput="onJournalTextInput()" placeholder="Escribe aquí tu síntesis, reflexión o registro detallado..." class="w-full bg-zinc-950 border border-zinc-700 focus:border-purple-400 rounded-2xl p-4 text-sm text-zinc-100 placeholder-zinc-600 outline-none leading-relaxed resize-y"></textarea>
+            </div>
+
+            <!-- Barra de progreso de palabras -->
+            <div class="mb-5">
+                <div class="flex justify-between items-center text-xs font-mono mb-1.5">
+                    <span id="journal-status-label" class="text-amber-400 font-bold">Faltan palabras para desbloquear</span>
+                    <span id="journal-word-counter" class="text-white font-black">0 / 60 palabras mín.</span>
+                </div>
+                <div class="w-full h-2.5 bg-zinc-950 rounded-full overflow-hidden border border-zinc-800">
+                    <div id="journal-word-bar" class="h-full bg-gradient-to-r from-amber-500 to-purple-500 rounded-full transition-all duration-200" style="width: 0%"></div>
+                </div>
+            </div>
+
+            <div class="flex flex-col sm:flex-row gap-2.5">
+                <button id="journal-submit-btn" disabled onclick="submitJournalEvidence()" class="flex-1 py-3.5 px-6 rounded-2xl bg-zinc-800 text-zinc-500 font-black text-sm tracking-wide transition-all flex items-center justify-center gap-2 cursor-not-allowed">
+                    <i data-lucide="lock" class="w-4 h-4"></i>
+                    <span id="journal-submit-btn-text">ESCRIBE EL MÍNIMO DE PALABRAS</span>
+                </button>
+                <button onclick="closeJournalEvidenceModal()" class="py-3 px-4 rounded-2xl bg-zinc-900 hover:bg-zinc-800 text-zinc-400 font-mono text-xs border border-zinc-800 transition">
+                    Cancelar
+                </button>
+            </div>
+        </div>
+    </div>
+
     <!-- MODAL DE MODO ATADURA / ENFOQUE ACTIVO -->
     <div id="focus-lock-modal" class="fixed inset-0 z-[95] hidden items-center justify-center bg-black/95 backdrop-blur-md p-4">
         <div class="glass-card max-w-md w-full rounded-3xl p-6 sm:p-8 text-center border-2 border-cyan-400/60 relative overflow-hidden">
@@ -143,10 +190,10 @@
 
             <div class="my-6 py-6 rounded-2xl bg-zinc-950/90 border border-zinc-800">
                 <div id="focus-countdown-display" class="text-5xl sm:text-6xl font-mono font-black text-cyan-400 tracking-wider">05:00</div>
-                <p class="text-[11px] text-zinc-500 font-mono mt-2">TIEMPO RESTANTE PARA DESBLOQUEAR XP</p>
+                <p class="text-[11px] text-zinc-500 font-mono mt-2">TIEMPO RESTANTE DE EJECUCIÓN</p>
             </div>
 
-            <p class="text-xs text-zinc-400 mb-6 leading-relaxed">
+            <p id="focus-modal-hint" class="text-xs text-zinc-400 mb-6 leading-relaxed">
                 Mantén el enfoque. El botón de completar permanecerá bloqueado hasta que finalice el tiempo comprometido.
             </p>
 
@@ -175,7 +222,7 @@
                     </div>
                     <div>
                         <h3 class="text-base sm:text-lg font-black text-white">GENERADOR DE RUTINA RPG</h3>
-                        <p class="text-[11px] text-zinc-400">Asigna misiones automáticas con tiempos de atadura</p>
+                        <p class="text-[11px] text-zinc-400">Asigna misiones automáticas con tiempos y bitácora</p>
                     </div>
                 </div>
                 <button onclick="closeGeneratorModal()" class="p-2 rounded-xl bg-zinc-900 text-zinc-400 hover:text-white">
@@ -195,10 +242,10 @@
                 </div>
 
                 <div>
-                    <label class="block text-xs font-mono text-zinc-400 uppercase mb-1.5">2. Nivel de Exigencia (Atadura)</label>
+                    <label class="block text-xs font-mono text-zinc-400 uppercase mb-1.5">2. Nivel de Exigencia</label>
                     <select id="gen-intensity" class="w-full bg-zinc-950 border border-zinc-700 rounded-xl px-3.5 py-2.5 text-sm text-white font-semibold outline-none focus:border-cyan-400">
-                        <option value="1">Normal (Tiempos estándar de 10 a 30 min)</option>
-                        <option value="1.5">Intenso (Tiempos extendidos +20% XP)</option>
+                        <option value="1">Normal (Tiempos estándar y 30-100 palabras)</option>
+                        <option value="1.5">Intenso (Tiempos extendidos y +20% XP)</option>
                     </select>
                 </div>
 
@@ -280,11 +327,11 @@
             <div class="w-16 h-16 mx-auto mb-4 rounded-2xl bg-cyan-500/15 border border-cyan-400/50 flex items-center justify-center text-cyan-400 shadow-lg shadow-cyan-500/20">
                 <i data-lucide="bell-ring" class="w-8 h-8 animate-bounce"></i>
             </div>
-            <div id="alarm-modal-time" class="text-xs font-mono text-cyan-400 font-bold mb-1">05:00 HRS</div>
+            <div id="alarm-modal-time" class="text-xs font-mono text-cyan-400 font-bold mb-1">06:00 HRS</div>
             <h2 id="alarm-modal-title" class="text-2xl sm:text-3xl font-black text-white tracking-tight mb-2">ENTRENAMIENTO DE VÓLEY</h2>
             <p id="alarm-modal-stat" class="text-xs font-mono uppercase tracking-wider text-zinc-400 mb-6">PILAR FÍSICO · RECOMPENSA: +40 XP</p>
             <div class="bg-zinc-950/90 border border-zinc-800 rounded-2xl p-3.5 mb-6 text-xs text-zinc-300 leading-relaxed">
-                "El sistema exige disciplina. Inicia el temporizador de compromiso o completa la misión."
+                "El sistema exige disciplina. Inicia el temporizador de compromiso o registra tu bitácora de evidencia."
             </div>
             <div class="flex flex-col gap-3">
                 <button id="alarm-complete-btn" onclick="completeActiveAlarmQuest()" class="w-full py-4 px-6 rounded-2xl bg-gradient-to-r from-cyan-400 to-emerald-400 hover:from-cyan-300 hover:to-emerald-300 text-zinc-950 font-black text-sm tracking-wide transition-all shadow-lg shadow-cyan-500/25 active:scale-95 flex items-center justify-center gap-2">
@@ -401,7 +448,6 @@
                     <span id="cloud-sync-text">Conectando...</span>
                 </div>
 
-                <!-- Banner mini si hay un temporizador activo minimizado -->
                 <button id="active-timer-pill" onclick="openFocusModal()" class="hidden items-center gap-1.5 px-3 py-1 rounded-xl bg-cyan-500/20 border border-cyan-400 text-xs font-mono font-bold text-cyan-300 animate-pulse">
                     <i data-lucide="timer" class="w-3.5 h-3.5"></i>
                     <span id="active-timer-pill-text">00:00</span>
@@ -491,13 +537,18 @@
             </div>
         </header>
 
-        <!-- NAVEGACIÓN DE PESTAÑAS -->
-        <div class="flex items-center gap-2 mb-6 bg-zinc-900/90 p-1.5 rounded-2xl border border-zinc-800 max-w-md">
-            <button onclick="switchMainTab('personal')" id="tab-btn-personal" class="flex-1 py-2.5 px-4 rounded-xl text-xs sm:text-sm font-extrabold bg-gradient-to-r from-cyan-500 to-indigo-500 text-zinc-950 shadow transition flex items-center justify-center gap-2">
+        <!-- NAVEGACIÓN DE PESTAÑAS (MISIONES / DIARIO / SALÓN & RAID) -->
+        <div class="flex flex-wrap items-center gap-2 mb-6 bg-zinc-900/90 p-1.5 rounded-2xl border border-zinc-800 max-w-xl">
+            <button onclick="switchMainTab('personal')" id="tab-btn-personal" class="flex-1 py-2.5 px-3 sm:px-4 rounded-xl text-xs sm:text-sm font-extrabold bg-gradient-to-r from-cyan-500 to-indigo-500 text-zinc-950 shadow transition flex items-center justify-center gap-2">
                 <i data-lucide="swords" class="w-4 h-4"></i>
-                <span>Mis Misiones</span>
+                <span>Misiones</span>
             </button>
-            <button onclick="switchMainTab('social')" id="tab-btn-social" class="flex-1 py-2.5 px-4 rounded-xl text-xs sm:text-sm font-extrabold text-zinc-400 hover:text-white transition flex items-center justify-center gap-2">
+            <button onclick="switchMainTab('diary')" id="tab-btn-diary" class="flex-1 py-2.5 px-3 sm:px-4 rounded-xl text-xs sm:text-sm font-extrabold text-zinc-400 hover:text-white transition flex items-center justify-center gap-2">
+                <i data-lucide="book-open" class="w-4 h-4 text-purple-400"></i>
+                <span>Diario</span>
+                <span id="diary-entries-pill" class="px-1.5 py-0.2 rounded-full bg-zinc-800 text-[10px] font-mono text-purple-300">0</span>
+            </button>
+            <button onclick="switchMainTab('social')" id="tab-btn-social" class="flex-1 py-2.5 px-3 sm:px-4 rounded-xl text-xs sm:text-sm font-extrabold text-zinc-400 hover:text-white transition flex items-center justify-center gap-2">
                 <i data-lucide="trophy" class="w-4 h-4 text-amber-400"></i>
                 <span>Salón &amp; Raid</span>
                 <span id="online-players-pill" class="px-1.5 py-0.2 rounded-full bg-zinc-800 text-[10px] font-mono text-cyan-400">1</span>
@@ -508,7 +559,6 @@
         <!-- VISTA 1: PROGRESO PERSONAL Y MISIONES DIARIAS              -->
         <!-- ========================================================== -->
         <div id="view-personal">
-            <!-- Grid Superior: Radar Chart + Resumen de Atributos -->
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 mb-6">
                 <div class="lg:col-span-5 glass-card rounded-3xl p-6 flex flex-col items-center justify-between">
                     <div class="w-full flex items-center justify-between mb-2">
@@ -554,9 +604,9 @@
                 <div>
                     <h2 class="text-lg font-black text-white tracking-tight flex items-center gap-2">
                         <i data-lucide="swords" class="w-5 h-5 text-indigo-400"></i>
-                        MISIONES DIARIAS Y MODO ATADURA
+                        MISIONES DIARIAS · ATADURA Y BITÁCORA
                     </h2>
-                    <p class="text-xs text-zinc-400">Las misiones con temporizador requieren cumplir su duración antes de reclamar XP.</p>
+                    <p class="text-xs text-zinc-400">Físico exige tiempo; Mental, Espiritual y Financiero exigen síntesis escrita según dificultad.</p>
                 </div>
                 <div class="flex flex-wrap items-center gap-2 self-start">
                     <button onclick="openGeneratorModal()" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-indigo-500/20 hover:bg-indigo-500/30 border border-indigo-400/40 text-xs font-bold text-indigo-300 transition active:scale-95">
@@ -575,7 +625,35 @@
         </div>
 
         <!-- ========================================================== -->
-        <!-- VISTA 2: SALÓN DE LOS 4 PILARES (RANKING Y RAID GRUPAL)    -->
+        <!-- VISTA 2: DIARIO DE ASCENSO (BITÁCORA HISTÓRICA)            -->
+        <!-- ========================================================== -->
+        <div id="view-diary" class="hidden space-y-6">
+            <div class="glass-card rounded-3xl p-6 border border-purple-500/30">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-5 pb-4 border-b border-zinc-800">
+                    <div class="flex items-center gap-3">
+                        <div class="w-12 h-12 rounded-2xl bg-purple-500/15 border border-purple-400/40 flex items-center justify-center text-purple-400 shrink-0">
+                            <i data-lucide="book-open" class="w-6 h-6"></i>
+                        </div>
+                        <div>
+                            <h2 class="text-lg font-black text-white tracking-tight">DIARIO DE ASCENSO &amp; BITÁCORAS</h2>
+                            <p class="text-xs text-zinc-400">Historial automático de tus aprendizajes, reflexiones y registros financieros.</p>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-1.5 bg-zinc-950 p-1 rounded-xl border border-zinc-800 self-start">
+                        <button onclick="setDiaryFilter('all')" id="diary-filter-all" class="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-purple-600 text-white transition">Todos</button>
+                        <button onclick="setDiaryFilter('mental')" id="diary-filter-mental" class="px-2.5 py-1.5 rounded-lg text-xs font-bold text-zinc-400 hover:text-white transition">Mental</button>
+                        <button onclick="setDiaryFilter('spiritual')" id="diary-filter-spiritual" class="px-2.5 py-1.5 rounded-lg text-xs font-bold text-zinc-400 hover:text-white transition">Espiritual</button>
+                        <button onclick="setDiaryFilter('financial')" id="diary-filter-financial" class="px-2.5 py-1.5 rounded-lg text-xs font-bold text-zinc-400 hover:text-white transition">Financiero</button>
+                    </div>
+                </div>
+
+                <div id="diary-entries-list" class="space-y-4"></div>
+            </div>
+        </div>
+
+        <!-- ========================================================== -->
+        <!-- VISTA 3: SALÓN DE LOS 4 PILARES (RANKING Y RAID GRUPAL)    -->
         <!-- ========================================================== -->
         <div id="view-social" class="hidden space-y-6">
             <div class="glass-card rounded-3xl p-6 border border-cyan-500/30 relative overflow-hidden">
@@ -661,30 +739,58 @@
         let allPlayersData = [];
         const RAID_GOAL_XP = 2500;
 
-        const STORAGE_KEY = 'ascend_rpg_habit_tracker_v4';
+        const STORAGE_KEY = 'ascend_rpg_habit_tracker_v5';
 
         const STAT_META = {
             physical: {
                 id: 'physical', name: 'Físico', subtitle: 'Cuerpo, Vóley y Energía', icon: 'dumbbell',
                 colorText: 'text-rose-400', colorBg: 'bg-rose-500', colorBgSoft: 'bg-rose-500/10',
-                colorBorder: 'border-rose-500/30', glowClass: 'stat-glow-physical', hex: '#f43f5e'
+                colorBorder: 'border-rose-500/30', glowClass: 'stat-glow-physical', hex: '#f43f5e',
+                requiresJournal: false
             },
             mental: {
                 id: 'mental', name: 'Mental', subtitle: 'Matemática, Código y Enfoque', icon: 'brain',
                 colorText: 'text-blue-400', colorBg: 'bg-blue-500', colorBgSoft: 'bg-blue-500/10',
-                colorBorder: 'border-blue-500/30', glowClass: 'stat-glow-mental', hex: '#3b82f6'
+                colorBorder: 'border-blue-500/30', glowClass: 'stat-glow-mental', hex: '#3b82f6',
+                requiresJournal: true,
+                journalGuide: 'Sintetiza qué concepto estudiaste, qué problema resolviste o qué avance técnico lograste.'
             },
             spiritual: {
                 id: 'spiritual', name: 'Espiritual', subtitle: 'Paz, Estoicismo y Propósito', icon: 'sparkles',
                 colorText: 'text-purple-400', colorBg: 'bg-purple-500', colorBgSoft: 'bg-purple-500/10',
-                colorBorder: 'border-purple-500/30', glowClass: 'stat-glow-spiritual', hex: '#a855f7'
+                colorBorder: 'border-purple-500/30', glowClass: 'stat-glow-spiritual', hex: '#a855f7',
+                requiresJournal: true,
+                journalGuide: 'Escribe tu reflexión estoica, agradecimientos del día o qué aprendiste de tu estado mental hoy.'
             },
             financial: {
                 id: 'financial', name: 'Financiero', subtitle: 'Ahorro, Inversión y Control', icon: 'coins',
                 colorText: 'text-emerald-400', colorBg: 'bg-emerald-500', colorBgSoft: 'bg-emerald-500/10',
-                colorBorder: 'border-emerald-500/30', glowClass: 'stat-glow-financial', hex: '#10b981'
+                colorBorder: 'border-emerald-500/30', glowClass: 'stat-glow-financial', hex: '#10b981',
+                requiresJournal: true,
+                journalGuide: 'Detalla tus movimientos de dinero, cuánto ahorraste, qué gastos evitaste o tu plan financiero.'
             }
         };
+
+        // Mínimo de palabras exigido según la dificultad (XP)
+        function getMinWordsForXp(xp) {
+            if (xp <= 15) return 30;   // Fácil
+            if (xp <= 25) return 60;   // Normal
+            if (xp <= 40) return 100;  // Difícil
+            return 150;                // Épica (60+ XP)
+        }
+
+        function getDifficultyLabel(xp) {
+            if (xp <= 15) return 'Fácil';
+            if (xp <= 25) return 'Normal';
+            if (xp <= 40) return 'Difícil';
+            return 'Épica';
+        }
+
+        function countWords(str) {
+            const cleaned = str.trim();
+            if (!cleaned) return 0;
+            return cleaned.split(/\s+/).filter(w => w.length > 0).length;
+        }
 
         const UNLOCKABLE_SKINS = [
             { id: 'default', name: 'Obsidiana Neón', desc: 'Interfaz base del sistema', reqLevel: 1, previewClass: 'from-cyan-500 to-indigo-600' },
@@ -702,34 +808,33 @@
             { id: 'Monarca de la Disciplina', name: 'Monarca de la Disciplina', reqLevel: 10 }
         ];
 
-        // Plantillas para el Generador Automático de Misiones
         const ARCHETYPE_TEMPLATES = {
             student_athlete: [
                 { stat: 'physical', title: 'Entrenamiento explosivo / salto y resistencia', xp: 40, durationMinutes: 30, time: '06:00' },
                 { stat: 'physical', title: 'Movilidad articular y estiramiento profundo', xp: 20, durationMinutes: 10, time: '' },
-                { stat: 'mental', title: 'Bloque Deep Work: Cálculo / Resolución de problemas', xp: 45, durationMinutes: 45, time: '08:00' },
+                { stat: 'mental', title: 'Bloque Deep Work: Cálculo / Resolución de problemas', xp: 40, durationMinutes: 45, time: '08:00' },
                 { stat: 'mental', title: 'Repaso activo sin distracciones', xp: 25, durationMinutes: 20, time: '' },
-                { stat: 'spiritual', title: 'Respiración consciente y silencio mental', xp: 30, durationMinutes: 10, time: '06:45' },
-                { stat: 'financial', title: 'Auditoría diaria de gastos y presupuesto', xp: 25, durationMinutes: 5, time: '20:00' }
+                { stat: 'spiritual', title: 'Respiración consciente y silencio mental', xp: 25, durationMinutes: 10, time: '06:45' },
+                { stat: 'financial', title: 'Auditoría diaria de gastos y presupuesto', xp: 25, durationMinutes: 0, time: '20:00' }
             ],
             developer: [
-                { stat: 'physical', title: 'Rutina de fuerza funcional y postura', xp: 35, durationMinutes: 20, time: '07:00' },
-                { stat: 'mental', title: 'Sprint de programación sin teléfono', xp: 50, durationMinutes: 45, time: '09:00' },
-                { stat: 'mental', title: 'Lectura de documentación técnica o algoritmos', xp: 30, durationMinutes: 25, time: '' },
-                { stat: 'spiritual', title: 'Desconexión digital y meditación', xp: 30, durationMinutes: 15, time: '21:00' },
-                { stat: 'financial', title: 'Revisión de metas de ahorro e inversión', xp: 30, durationMinutes: 10, time: '' }
+                { stat: 'physical', title: 'Rutina de fuerza funcional y postura', xp: 40, durationMinutes: 20, time: '07:00' },
+                { stat: 'mental', title: 'Sprint de programación sin teléfono', xp: 60, durationMinutes: 45, time: '09:00' },
+                { stat: 'mental', title: 'Lectura de documentación técnica o algoritmos', xp: 25, durationMinutes: 25, time: '' },
+                { stat: 'spiritual', title: 'Desconexión digital y meditación', xp: 25, durationMinutes: 15, time: '21:00' },
+                { stat: 'financial', title: 'Revisión de metas de ahorro e inversión', xp: 25, durationMinutes: 0, time: '' }
             ],
             spartan: [
-                { stat: 'physical', title: 'Sesión intensa de entrenamiento físico', xp: 50, durationMinutes: 45, time: '06:00' },
-                { stat: 'mental', title: 'Estudio o trabajo profundo ininterrumpido', xp: 50, durationMinutes: 60, time: '08:00' },
-                { stat: 'spiritual', title: 'Meditación estoica y journaling nocturno', xp: 35, durationMinutes: 15, time: '21:30' },
-                { stat: 'financial', title: 'Control estricto de gastos cero impulsos', xp: 35, durationMinutes: 5, time: '20:00' }
+                { stat: 'physical', title: 'Sesión intensa de entrenamiento físico', xp: 60, durationMinutes: 45, time: '06:00' },
+                { stat: 'mental', title: 'Estudio o trabajo profundo ininterrumpido', xp: 60, durationMinutes: 60, time: '08:00' },
+                { stat: 'spiritual', title: 'Meditación estoica y journaling nocturno', xp: 40, durationMinutes: 15, time: '21:30' },
+                { stat: 'financial', title: 'Control estricto de gastos cero impulsos', xp: 40, durationMinutes: 0, time: '20:00' }
             ],
             starter: [
                 { stat: 'physical', title: '20 flexiones + estiramiento rápido', xp: 25, durationMinutes: 5, time: '07:00' },
-                { stat: 'mental', title: 'Lectura o estudio enfocado', xp: 25, durationMinutes: 15, time: '10:00' },
-                { stat: 'spiritual', title: '5 minutos de respiración y gratitud', xp: 20, durationMinutes: 5, time: '' },
-                { stat: 'financial', title: 'Anotar gastos del día', xp: 20, durationMinutes: 5, time: '20:00' }
+                { stat: 'mental', title: 'Lectura o estudio enfocado', xp: 15, durationMinutes: 15, time: '10:00' },
+                { stat: 'spiritual', title: '5 minutos de respiración y gratitud', xp: 15, durationMinutes: 5, time: '' },
+                { stat: 'financial', title: 'Anotar gastos del día', xp: 15, durationMinutes: 0, time: '20:00' }
             ]
         };
 
@@ -741,6 +846,8 @@
             lastActiveDate: new Date().toDateString(),
             dailyBonusClaimed: false,
             filter: 'all',
+            diaryFilter: 'all',
+            diaryEntries: [],
             stats: {
                 physical: { level: 1, xp: 0, totalXp: 0 },
                 mental: { level: 1, xp: 0, totalXp: 0 },
@@ -751,14 +858,14 @@
                 { id: 'q1', stat: 'physical', title: 'Entrenamiento intenso de vóley / salto', xp: 40, durationMinutes: 30, unlocked: false, time: '06:00', alarmEnabled: true, completed: false },
                 { id: 'q2', stat: 'physical', title: 'Hidratación 2.5L y 8h de sueño reparador', xp: 25, durationMinutes: 0, unlocked: true, time: '', alarmEnabled: false, completed: false },
                 { id: 'q3', stat: 'physical', title: 'Movilidad articular y estiramiento post-entreno', xp: 20, durationMinutes: 10, unlocked: false, time: '', alarmEnabled: false, completed: false },
-                { id: 'q4', stat: 'mental', title: 'Bloque Deep Work: Matemática Aplicada', xp: 45, durationMinutes: 45, unlocked: false, time: '08:00', alarmEnabled: true, completed: false },
+                { id: 'q4', stat: 'mental', title: 'Bloque Deep Work: Matemática Aplicada', xp: 40, durationMinutes: 45, unlocked: false, time: '08:00', alarmEnabled: true, completed: false },
                 { id: 'q5', stat: 'mental', title: 'Programar y construir proyectos de software', xp: 40, durationMinutes: 30, unlocked: false, time: '16:00', alarmEnabled: false, completed: false },
                 { id: 'q6', stat: 'mental', title: 'Lectura técnica o resolución de problemas', xp: 25, durationMinutes: 15, unlocked: false, time: '', alarmEnabled: false, completed: false },
-                { id: 'q7', stat: 'spiritual', title: '15 min de meditación / silencio consciente', xp: 30, durationMinutes: 15, unlocked: false, time: '06:30', alarmEnabled: true, completed: false },
-                { id: 'q8', stat: 'spiritual', title: 'Journaling estoico y gratitud diaria', xp: 25, durationMinutes: 5, unlocked: false, time: '21:30', alarmEnabled: false, completed: false },
-                { id: 'q9', stat: 'financial', title: 'Registrar todos los ingresos y gastos del día', xp: 25, durationMinutes: 5, unlocked: false, time: '20:00', alarmEnabled: true, completed: false },
+                { id: 'q7', stat: 'spiritual', title: '15 min de meditación / silencio consciente', xp: 25, durationMinutes: 15, unlocked: false, time: '06:30', alarmEnabled: true, completed: false },
+                { id: 'q8', stat: 'spiritual', title: 'Journaling estoico y gratitud diaria', xp: 25, durationMinutes: 0, unlocked: true, time: '21:30', alarmEnabled: false, completed: false },
+                { id: 'q9', stat: 'financial', title: 'Registrar todos los ingresos y gastos del día', xp: 25, durationMinutes: 0, unlocked: true, time: '20:00', alarmEnabled: true, completed: false },
                 { id: 'q10', stat: 'financial', title: 'Aportar al fondo de ahorro / inversión', xp: 40, durationMinutes: 0, unlocked: true, time: '', alarmEnabled: false, completed: false },
-                { id: 'q11', stat: 'financial', title: 'Cero compras impulsivas innecesarias', xp: 25, durationMinutes: 0, unlocked: true, time: '', alarmEnabled: false, completed: false }
+                { id: 'q11', stat: 'financial', title: 'Cero compras impulsivas innecesarias', xp: 15, durationMinutes: 0, unlocked: true, time: '', alarmEnabled: false, completed: false }
             ]
         };
 
@@ -770,12 +877,111 @@
         let deferredInstallPrompt = null;
         let swRegistration = null;
 
-        // Estado del Temporizador de Enfoque (Modo Atadura)
         let activeFocusState = {
             questId: null,
             endTime: null,
             intervalId: null,
             finished: false
+        };
+
+        let activeJournalQuestId = null;
+
+        // ==========================================
+        // BITÁCORA DE EVIDENCIA (ESCRITURA MÍNIMA)
+        // ==========================================
+        function openJournalEvidenceModal(quest) {
+            activeJournalQuestId = quest.id;
+            const meta = STAT_META[quest.stat];
+            const minWords = getMinWordsForXp(quest.xp);
+            const diffLabel = getDifficultyLabel(quest.xp);
+
+            document.getElementById('journal-modal-title').textContent = quest.title.toUpperCase();
+            document.getElementById('journal-modal-subtitle').textContent = `PILAR ${meta.name.toUpperCase()} · DIFICULTAD ${diffLabel.toUpperCase()} · MÍNIMO ${minWords} PALABRAS`;
+            document.getElementById('journal-prompt-box').textContent = meta.journalGuide;
+
+            const textarea = document.getElementById('journal-textarea');
+            textarea.value = '';
+            onJournalTextInput();
+
+            const modal = document.getElementById('journal-evidence-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            lucide.createIcons();
+            setTimeout(() => textarea.focus(), 100);
+        }
+
+        window.closeJournalEvidenceModal = function() {
+            const modal = document.getElementById('journal-evidence-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            activeJournalQuestId = null;
+        };
+
+        window.onJournalTextInput = function() {
+            if (!activeJournalQuestId) return;
+            const quest = appState.quests.find(q => q.id === activeJournalQuestId);
+            if (!quest) return;
+
+            const minWords = getMinWordsForXp(quest.xp);
+            const text = document.getElementById('journal-textarea').value;
+            const words = countWords(text);
+            const pct = Math.min(100, Math.round((words / minWords) * 100));
+            const unlocked = words >= minWords;
+
+            document.getElementById('journal-word-counter').textContent = `${words} / ${minWords} palabras mín.`;
+            const bar = document.getElementById('journal-word-bar');
+            bar.style.width = `${pct}%`;
+
+            const statusLabel = document.getElementById('journal-status-label');
+            const submitBtn = document.getElementById('journal-submit-btn');
+            const submitText = document.getElementById('journal-submit-btn-text');
+
+            if (unlocked) {
+                bar.className = 'h-full bg-gradient-to-r from-emerald-400 to-cyan-400 rounded-full transition-all duration-200';
+                statusLabel.textContent = '✓ Meta alcanzada (puedes seguir escribiendo si deseas)';
+                statusLabel.className = 'text-emerald-400 font-bold';
+
+                submitBtn.disabled = false;
+                submitBtn.className = 'flex-1 py-3.5 px-6 rounded-2xl bg-gradient-to-r from-emerald-400 to-cyan-400 hover:opacity-95 text-zinc-950 font-black text-sm tracking-wide transition-all flex items-center justify-center gap-2 shadow-lg shadow-emerald-500/25 cursor-pointer';
+                submitText.textContent = `GUARDAR EN DIARIO Y RECLAMAR +${quest.xp} XP`;
+            } else {
+                const remaining = minWords - words;
+                bar.className = 'h-full bg-gradient-to-r from-amber-500 to-purple-500 rounded-full transition-all duration-200';
+                statusLabel.textContent = `Faltan ${remaining} palabra${remaining === 1 ? '' : 's'} para desbloquear`;
+                statusLabel.className = 'text-amber-400 font-bold';
+
+                submitBtn.disabled = true;
+                submitBtn.className = 'flex-1 py-3.5 px-6 rounded-2xl bg-zinc-800 text-zinc-500 font-black text-sm tracking-wide transition-all flex items-center justify-center gap-2 cursor-not-allowed';
+                submitText.textContent = `ESCRIBE EL MÍNIMO DE PALABRAS`;
+            }
+        };
+
+        window.submitJournalEvidence = function() {
+            if (!activeJournalQuestId) return;
+            const quest = appState.quests.find(q => q.id === activeJournalQuestId);
+            if (!quest) return;
+
+            const minWords = getMinWordsForXp(quest.xp);
+            const text = document.getElementById('journal-textarea').value.trim();
+            const words = countWords(text);
+            if (words < minWords) return;
+
+            // Guardar entrada en el Diario de Ascenso
+            if (!Array.isArray(appState.diaryEntries)) appState.diaryEntries = [];
+            appState.diaryEntries.unshift({
+                id: 'entry_' + Date.now(),
+                questId: quest.id,
+                stat: quest.stat,
+                questTitle: quest.title,
+                content: text,
+                wordCount: words,
+                xpEarned: quest.xp,
+                createdAt: new Date().toISOString()
+            });
+
+            const qId = quest.id;
+            closeJournalEvidenceModal();
+            finalizeQuestCompletion(qId);
         };
 
         // ==========================================
@@ -806,6 +1012,9 @@
             const meta = STAT_META[quest.stat];
             document.getElementById('focus-modal-title').textContent = quest.title.toUpperCase();
             document.getElementById('focus-modal-stat').textContent = `PILAR ${meta.name.toUpperCase()} · +${quest.xp} XP`;
+            document.getElementById('focus-modal-hint').textContent = meta.requiresJournal
+                ? `Al finalizar el tiempo se abrirá tu Bitácora (mín. ${getMinWordsForXp(quest.xp)} palabras) para validar lo aprendido.`
+                : 'Mantén el enfoque. El botón de completar permanecerá bloqueado hasta que finalice el tiempo.';
 
             const claimBtn = document.getElementById('focus-claim-btn');
             claimBtn.disabled = true;
@@ -838,7 +1047,9 @@
 
                     claimBtn.disabled = false;
                     claimBtn.className = 'w-full py-3.5 px-6 rounded-2xl bg-gradient-to-r from-emerald-400 to-cyan-400 hover:opacity-95 text-zinc-950 font-black text-sm tracking-wide transition-all flex items-center justify-center gap-2 shadow-lg shadow-emerald-500/25 cursor-pointer';
-                    document.getElementById('focus-claim-btn-text').textContent = `¡TIEMPO CUMPLIDO! RECLAMAR +${quest.xp} XP`;
+                    document.getElementById('focus-claim-btn-text').textContent = meta.requiresJournal
+                        ? `CONTINUAR A BITÁCORA (${getMinWordsForXp(quest.xp)} PALABRAS)`
+                        : `¡TIEMPO CUMPLIDO! RECLAMAR +${quest.xp} XP`;
                     document.getElementById('active-timer-pill-text').textContent = '¡LISTO!';
                     openFocusModal();
                 }
@@ -920,7 +1131,7 @@
             const templates = ARCHETYPE_TEMPLATES[archKey] || ARCHETYPE_TEMPLATES.student_athlete;
             const generated = templates.map((tpl, i) => {
                 const dur = Math.round(tpl.durationMinutes * intensity);
-                const xp = Math.round(tpl.xp * (intensity > 1 ? 1.2 : 1));
+                const xp = intensity > 1 ? Math.min(60, Math.round(tpl.xp * 1.25)) : tpl.xp;
                 return {
                     id: 'gen_' + Date.now() + '_' + i,
                     stat: tpl.stat,
@@ -1041,7 +1252,7 @@
         };
 
         const SW_CODE = `
-            const CACHE_NAME = 'ascend-rpg-v4';
+            const CACHE_NAME = 'ascend-rpg-v5';
             self.addEventListener('install', (e) => { self.skipWaiting(); });
             self.addEventListener('activate', (e) => { e.waitUntil(clients.claim()); });
             self.addEventListener('fetch', (e) => {
@@ -1166,7 +1377,9 @@
             document.getElementById('alarm-modal-stat').textContent = `PILAR ${meta.name.toUpperCase()} · RECOMPENSA: +${quest.xp} XP`;
             document.getElementById('alarm-complete-btn-text').textContent = quest.durationMinutes > 0 && !quest.unlocked
                 ? `INICIAR ATADURA (${quest.durationMinutes} MIN)`
-                : `COMPLETAR MISIÓN (+${quest.xp} XP)`;
+                : meta.requiresJournal
+                    ? `ESCRIBIR BITÁCORA (${getMinWordsForXp(quest.xp)} PAL.)`
+                    : `COMPLETAR MISIÓN (+${quest.xp} XP)`;
             modal.classList.remove('hidden'); modal.classList.add('flex');
             lucide.createIcons();
         }
@@ -1185,11 +1398,7 @@
                 delete snoozedAlarms[activeAlarmQuestId];
                 closeSystemAlarmModal();
                 if (q && !q.completed) {
-                    if (q.durationMinutes > 0 && !q.unlocked) {
-                        startFocusTimer(q.id);
-                    } else {
-                        toggleQuest(q.id);
-                    }
+                    toggleQuest(q.id);
                 }
             } else {
                 closeSystemAlarmModal();
@@ -1245,7 +1454,7 @@
         // ==========================================
         function loadState() {
             try {
-                const saved = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('ascend_rpg_habit_tracker_v3');
+                const saved = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('ascend_rpg_habit_tracker_v4');
                 if (saved) {
                     const parsed = JSON.parse(saved);
                     const today = new Date().toDateString();
@@ -1313,56 +1522,28 @@
             const quest = appState.quests.find(q => q.id === questId);
             if (!quest) return;
 
-            // Verificar Modo Atadura: si tiene duración y no ha sido desbloqueada, iniciar temporizador
-            const dur = quest.durationMinutes || 0;
-            if (!quest.completed && dur > 0 && !quest.unlocked) {
-                startFocusTimer(quest.id);
-                return;
-            }
-
-            const statObj = appState.stats[quest.stat];
             const meta = STAT_META[quest.stat];
-            const prevGlobalLevel = getGlobalProgress().level;
-            const multiplier = isRaidCompleted() ? 1.5 : 1;
-            const effectiveXp = Math.round(quest.xp * multiplier);
+            const dur = quest.durationMinutes || 0;
 
             if (!quest.completed) {
-                quest.completed = true;
-                quest.earnedXp = effectiveXp;
-                statObj.xp += effectiveXp;
-                statObj.totalXp += effectiveXp;
-
-                if (event) {
-                    spawnXpFloater(event.clientX, event.clientY, `+${effectiveXp} XP`, meta.hex);
+                // Paso 1: Si tiene temporizador y no se ha cumplido, abrir temporizador
+                if (dur > 0 && !quest.unlocked) {
+                    startFocusTimer(quest.id);
+                    return;
                 }
-
-                let leveledUpStat = false;
-                while (statObj.xp >= getXpForNextLevel(statObj.level)) {
-                    statObj.xp -= getXpForNextLevel(statObj.level);
-                    statObj.level += 1;
-                    leveledUpStat = true;
+                // Paso 2: Si es Mental, Espiritual o Financiero, abrir Bitácora obligatoria
+                if (meta.requiresJournal) {
+                    openJournalEvidenceModal(quest);
+                    return;
                 }
-
-                const newGlobalLevel = getGlobalProgress().level;
-
-                if (newGlobalLevel > prevGlobalLevel) {
-                    triggerLevelUpCelebration(`¡NIVEL GLOBAL ${newGlobalLevel}!`, `Has ascendido a ${getRankTitle(newGlobalLevel)}. Revisa nuevas recompensas.`);
-                } else if (leveledUpStat) {
-                    triggerLevelUpCelebration(`${meta.name.toUpperCase()} NIVEL ${statObj.level}`, `Tu atributo ${meta.name} se ha fortalecido.`);
-                } else {
-                    showToast(`+${effectiveXp} XP en ${meta.name}${multiplier > 1 ? ' (Bono Raid x1.5)' : ''}`, meta.colorText);
-                }
-
-                const allDone = appState.quests.length > 0 && appState.quests.every(q => q.completed);
-                if (allDone && !appState.dailyBonusClaimed) {
-                    appState.streak += 1;
-                    appState.dailyBonusClaimed = true;
-                    showToast(`🔥 ¡Día perfecto! Racha aumentada a ${appState.streak} días`, 'text-amber-400');
-                }
+                // Si es Físico sin tiempo o ya desbloqueado, completar directamente
+                finalizeQuestCompletion(quest.id, event);
             } else {
+                // Desmarcar misión
+                const statObj = appState.stats[quest.stat];
                 const xpToRemove = quest.earnedXp || quest.xp;
                 quest.completed = false;
-                if (dur > 0) quest.unlocked = false; // Vuelve a requerir tiempo si se desmarca
+                if (dur > 0) quest.unlocked = false;
                 statObj.xp -= xpToRemove;
                 statObj.totalXp = Math.max(0, statObj.totalXp - xpToRemove);
 
@@ -1371,11 +1552,58 @@
                     statObj.xp += getXpForNextLevel(statObj.level);
                 }
                 if (statObj.xp < 0) statObj.xp = 0;
+
+                saveState();
+                renderAll();
+            }
+        };
+
+        function finalizeQuestCompletion(questId, event = null) {
+            const quest = appState.quests.find(q => q.id === questId);
+            if (!quest || quest.completed) return;
+
+            const statObj = appState.stats[quest.stat];
+            const meta = STAT_META[quest.stat];
+            const prevGlobalLevel = getGlobalProgress().level;
+            const multiplier = isRaidCompleted() ? 1.5 : 1;
+            const effectiveXp = Math.round(quest.xp * multiplier);
+
+            quest.completed = true;
+            quest.earnedXp = effectiveXp;
+            statObj.xp += effectiveXp;
+            statObj.totalXp += effectiveXp;
+
+            if (event && event.clientX) {
+                spawnXpFloater(event.clientX, event.clientY, `+${effectiveXp} XP`, meta.hex);
+            }
+
+            let leveledUpStat = false;
+            while (statObj.xp >= getXpForNextLevel(statObj.level)) {
+                statObj.xp -= getXpForNextLevel(statObj.level);
+                statObj.level += 1;
+                leveledUpStat = true;
+            }
+
+            const newGlobalLevel = getGlobalProgress().level;
+
+            if (newGlobalLevel > prevGlobalLevel) {
+                triggerLevelUpCelebration(`¡NIVEL GLOBAL ${newGlobalLevel}!`, `Has ascendido a ${getRankTitle(newGlobalLevel)}. Revisa nuevas recompensas.`);
+            } else if (leveledUpStat) {
+                triggerLevelUpCelebration(`${meta.name.toUpperCase()} NIVEL ${statObj.level}`, `Tu atributo ${meta.name} se ha fortalecido.`);
+            } else {
+                showToast(`+${effectiveXp} XP en ${meta.name}${multiplier > 1 ? ' (Bono Raid x1.5)' : ''}`, meta.colorText);
+            }
+
+            const allDone = appState.quests.length > 0 && appState.quests.every(q => q.completed);
+            if (allDone && !appState.dailyBonusClaimed) {
+                appState.streak += 1;
+                appState.dailyBonusClaimed = true;
+                showToast(`🔥 ¡Día perfecto! Racha aumentada a ${appState.streak} días`, 'text-amber-400');
             }
 
             saveState();
             renderAll();
-        };
+        }
 
         window.addCustomQuest = function(statKey, event) {
             event.preventDefault();
@@ -1406,9 +1634,11 @@
             saveState();
             renderAll();
             showToast(
-                durationMinutes > 0
-                    ? `🔒 Misión con atadura de ${durationMinutes} min añadida`
-                    : `Misión añadida a ${STAT_META[statKey].name}`,
+                STAT_META[statKey].requiresJournal
+                    ? `✍️ Misión añadida (mín. ${getMinWordsForXp(xp)} palabras)`
+                    : durationMinutes > 0
+                        ? `🔒 Misión con atadura de ${durationMinutes} min añadida`
+                        : `Misión añadida a ${STAT_META[statKey].name}`,
                 STAT_META[statKey].colorText
             );
         };
@@ -1454,7 +1684,7 @@
             appState.dailyBonusClaimed = false;
             appState.lastActiveDate = new Date().toDateString();
             saveState(); renderAll();
-            showToast('🌅 Nuevo día iniciado. Ataduras reiniciadas.', 'text-amber-400');
+            showToast('🌅 Nuevo día iniciado. Misiones listas.', 'text-amber-400');
         };
 
         window.setFilter = function(filterType) {
@@ -1462,26 +1692,111 @@
             saveState(); renderAll();
         };
 
-        window.switchMainTab = function(tabName) {
-            const personalView = document.getElementById('view-personal');
-            const socialView = document.getElementById('view-social');
-            const btnPersonal = document.getElementById('tab-btn-personal');
-            const btnSocial = document.getElementById('tab-btn-social');
+        window.setDiaryFilter = function(filterType) {
+            appState.diaryFilter = filterType;
+            saveState(); renderDiaryEntries();
+        };
 
-            if (tabName === 'personal') {
-                personalView.classList.remove('hidden');
-                socialView.classList.add('hidden');
-                btnPersonal.className = 'flex-1 py-2.5 px-4 rounded-xl text-xs sm:text-sm font-extrabold bg-gradient-to-r from-cyan-500 to-indigo-500 text-zinc-950 shadow transition flex items-center justify-center gap-2';
-                btnSocial.className = 'flex-1 py-2.5 px-4 rounded-xl text-xs sm:text-sm font-extrabold text-zinc-400 hover:text-white transition flex items-center justify-center gap-2';
-            } else {
-                personalView.classList.add('hidden');
-                socialView.classList.remove('hidden');
-                btnSocial.className = 'flex-1 py-2.5 px-4 rounded-xl text-xs sm:text-sm font-extrabold bg-gradient-to-r from-amber-400 to-orange-500 text-zinc-950 shadow transition flex items-center justify-center gap-2';
-                btnPersonal.className = 'flex-1 py-2.5 px-4 rounded-xl text-xs sm:text-sm font-extrabold text-zinc-400 hover:text-white transition flex items-center justify-center gap-2';
-                renderSocialLeaderboard();
-            }
+        window.deleteDiaryEntry = function(entryId) {
+            appState.diaryEntries = (appState.diaryEntries || []).filter(e => e.id !== entryId);
+            saveState();
+            renderDiaryEntries();
+            renderHeaderAndSummary();
+            showToast('Entrada eliminada del diario', 'text-zinc-400');
+        };
+
+        window.switchMainTab = function(tabName) {
+            const views = {
+                personal: document.getElementById('view-personal'),
+                diary: document.getElementById('view-diary'),
+                social: document.getElementById('view-social')
+            };
+            const btns = {
+                personal: document.getElementById('tab-btn-personal'),
+                diary: document.getElementById('tab-btn-diary'),
+                social: document.getElementById('tab-btn-social')
+            };
+
+            const activeStyles = {
+                personal: 'flex-1 py-2.5 px-3 sm:px-4 rounded-xl text-xs sm:text-sm font-extrabold bg-gradient-to-r from-cyan-500 to-indigo-500 text-zinc-950 shadow transition flex items-center justify-center gap-2',
+                diary: 'flex-1 py-2.5 px-3 sm:px-4 rounded-xl text-xs sm:text-sm font-extrabold bg-gradient-to-r from-purple-500 to-pink-500 text-zinc-950 shadow transition flex items-center justify-center gap-2',
+                social: 'flex-1 py-2.5 px-3 sm:px-4 rounded-xl text-xs sm:text-sm font-extrabold bg-gradient-to-r from-amber-400 to-orange-500 text-zinc-950 shadow transition flex items-center justify-center gap-2'
+            };
+            const inactiveStyle = 'flex-1 py-2.5 px-3 sm:px-4 rounded-xl text-xs sm:text-sm font-extrabold text-zinc-400 hover:text-white transition flex items-center justify-center gap-2';
+
+            Object.keys(views).forEach(k => {
+                if (k === tabName) {
+                    views[k].classList.remove('hidden');
+                    btns[k].className = activeStyles[k];
+                } else {
+                    views[k].classList.add('hidden');
+                    btns[k].className = inactiveStyle;
+                }
+            });
+
+            if (tabName === 'diary') renderDiaryEntries();
+            if (tabName === 'social') renderSocialLeaderboard();
             lucide.createIcons();
         };
+
+        // ==========================================
+        // RENDERIZADO DEL DIARIO DE ASCENSO
+        // ==========================================
+        function renderDiaryEntries() {
+            const currentFilter = appState.diaryFilter || 'all';
+            ['all', 'mental', 'spiritual', 'financial'].forEach(f => {
+                const btn = document.getElementById(`diary-filter-${f}`);
+                if (btn) {
+                    btn.className = currentFilter === f
+                        ? 'px-2.5 py-1.5 rounded-lg text-xs font-bold bg-purple-600 text-white transition'
+                        : 'px-2.5 py-1.5 rounded-lg text-xs font-bold text-zinc-400 hover:text-white transition';
+                }
+            });
+
+            let entries = appState.diaryEntries || [];
+            if (currentFilter !== 'all') {
+                entries = entries.filter(e => e.stat === currentFilter);
+            }
+
+            const container = document.getElementById('diary-entries-list');
+            if (entries.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center py-10 px-4 border border-dashed border-zinc-800 rounded-2xl">
+                        <p class="text-sm font-bold text-zinc-300 mb-1">Tu Diario de Ascenso está vacío</p>
+                        <p class="text-xs text-zinc-500">Completa una misión Mental, Espiritual o Financiera escribiendo tu bitácora y aparecerá guardada aquí automáticamente.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = entries.map(entry => {
+                const meta = STAT_META[entry.stat] || STAT_META.mental;
+                const dateObj = new Date(entry.createdAt);
+                const dateStr = dateObj.toLocaleDateString('es-CO', { day: '2-digit', month: 'short', year: 'numeric' });
+                const timeStr = dateObj.toLocaleTimeString('es-CO', { hour: '2-digit', minute: '2-digit' });
+
+                return `
+                    <div class="p-4 sm:p-5 rounded-2xl bg-zinc-950/90 border ${meta.colorBorder} space-y-3">
+                        <div class="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-zinc-800/80">
+                            <div class="flex items-center gap-2 min-w-0">
+                                <span class="px-2 py-0.5 rounded-md text-[10px] font-mono font-bold uppercase ${meta.colorBgSoft} ${meta.colorText}">${meta.name}</span>
+                                <h4 class="text-sm font-extrabold text-white truncate">${escapeHtml(entry.questTitle)}</h4>
+                            </div>
+                            <div class="flex items-center gap-2 text-[11px] font-mono text-zinc-400 shrink-0">
+                                <span>${dateStr} · ${timeStr}</span>
+                                <span class="px-2 py-0.5 rounded bg-zinc-900 text-zinc-300">${entry.wordCount} pal.</span>
+                                <button onclick="deleteDiaryEntry('${entry.id}')" class="p-1 text-zinc-600 hover:text-rose-400 transition" title="Borrar entrada">
+                                    <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <p class="text-xs sm:text-sm text-zinc-200 leading-relaxed whitespace-pre-line">${escapeHtml(entry.content)}</p>
+                    </div>
+                `;
+            }).join('');
+
+            lucide.createIcons();
+        }
 
         // ==========================================
         // GESTIÓN DE NICKNAME, SKINS Y RECOMPENSAS
@@ -1803,6 +2118,9 @@
             document.getElementById('streak-count').textContent = appState.streak;
             document.getElementById('total-xp-accumulated').textContent = `${global.totalXp} XP`;
 
+            const diaryPill = document.getElementById('diary-entries-pill');
+            if (diaryPill) diaryPill.textContent = (appState.diaryEntries || []).length;
+
             const multBadge = document.getElementById('xp-multiplier-badge');
             if (isRaidCompleted()) multBadge.classList.remove('hidden');
             else multBadge.classList.add('hidden');
@@ -1870,30 +2188,38 @@
                 const questsHtml = categoryQuests.length > 0 
                     ? categoryQuests.map(q => {
                         const dur = q.durationMinutes || 0;
-                        const isLocked = !q.completed && dur > 0 && !q.unlocked;
+                        const isTimeLocked = !q.completed && dur > 0 && !q.unlocked;
+                        const needsWriting = !q.completed && meta.requiresJournal;
+                        const minWords = getMinWordsForXp(q.xp);
 
                         return `
                         <div class="group flex flex-col justify-between gap-2.5 p-3 rounded-xl border transition-all ${
                             q.completed
                                 ? 'bg-zinc-900/40 border-zinc-800/60 opacity-65'
-                                : isLocked
+                                : isTimeLocked
                                     ? 'bg-zinc-900/95 border-amber-500/25 hover:border-cyan-400/50'
-                                    : 'bg-zinc-900/90 border-zinc-800 hover:border-zinc-700'
+                                    : needsWriting
+                                        ? 'bg-zinc-900/95 border-purple-500/25 hover:border-purple-400/50'
+                                        : 'bg-zinc-900/90 border-zinc-800 hover:border-zinc-700'
                         }">
                             <div class="flex items-center justify-between gap-2">
                                 <button onclick="toggleQuest('${q.id}', event)" class="flex items-center gap-3 flex-1 text-left min-w-0">
                                     <div class="w-6 h-6 rounded-lg flex items-center justify-center shrink-0 border transition-all ${
                                         q.completed
                                             ? `${meta.colorBg} border-transparent text-zinc-950`
-                                            : isLocked
+                                            : isTimeLocked
                                                 ? 'border-amber-500/60 bg-amber-500/10 text-amber-400'
-                                                : 'border-zinc-600 group-hover:border-zinc-400 bg-zinc-950'
+                                                : needsWriting
+                                                    ? 'border-purple-500/60 bg-purple-500/10 text-purple-300'
+                                                    : 'border-zinc-600 group-hover:border-zinc-400 bg-zinc-950'
                                     }">
                                         ${q.completed
                                             ? '<i data-lucide="check" class="w-4 h-4 stroke-[3]"></i>'
-                                            : isLocked
+                                            : isTimeLocked
                                                 ? '<i data-lucide="lock" class="w-3.5 h-3.5"></i>'
-                                                : ''
+                                                : needsWriting
+                                                    ? '<i data-lucide="feather" class="w-3.5 h-3.5"></i>'
+                                                    : ''
                                         }
                                     </div>
                                     <span class="text-sm font-medium truncate ${q.completed ? 'line-through text-zinc-500' : 'text-zinc-100'}">
@@ -1901,16 +2227,21 @@
                                     </span>
                                 </button>
 
-                                ${isLocked ? `
+                                ${isTimeLocked ? `
                                     <button onclick="startFocusTimer('${q.id}')" class="px-2.5 py-1 rounded-lg bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-400/50 text-cyan-300 font-mono text-[11px] font-bold flex items-center gap-1 shrink-0 transition active:scale-95">
                                         <i data-lucide="play" class="w-3 h-3"></i>
                                         <span>${dur}m</span>
+                                    </button>
+                                ` : needsWriting ? `
+                                    <button onclick="toggleQuest('${q.id}', event)" class="px-2.5 py-1 rounded-lg bg-purple-500/20 hover:bg-purple-500/30 border border-purple-400/50 text-purple-300 font-mono text-[11px] font-bold flex items-center gap-1 shrink-0 transition active:scale-95">
+                                        <i data-lucide="feather" class="w-3 h-3"></i>
+                                        <span>${minWords}p</span>
                                     </button>
                                 ` : ''}
                             </div>
 
                             <div class="flex flex-wrap items-center justify-end gap-1.5 pt-1 border-t border-zinc-800/60">
-                                <!-- Selector de Atadura (Duración obligatoria) -->
+                                <!-- Selector de Atadura -->
                                 <div class="flex items-center gap-1 px-2 py-1 rounded-lg bg-zinc-950 border border-zinc-800 text-[11px] font-mono text-zinc-400" title="Tiempo de atadura">
                                     <i data-lucide="timer" class="w-3 h-3 ${dur > 0 ? 'text-amber-400' : 'text-zinc-600'}"></i>
                                     <select onchange="updateQuestDuration('${q.id}', this.value)" class="bg-transparent outline-none cursor-pointer text-[11px] text-zinc-300">
@@ -1944,6 +2275,20 @@
                     `}).join('')
                     : `<div class="text-center py-6 text-xs text-zinc-500 border border-dashed border-zinc-800 rounded-xl">No hay misiones en esta vista.</div>`;
 
+                const xpOptionsHtml = meta.requiresJournal
+                    ? `
+                        <option value="15">+15 XP (Fácil · 30 pal.)</option>
+                        <option value="25" selected>+25 XP (Normal · 60 pal.)</option>
+                        <option value="40">+40 XP (Difícil · 100 pal.)</option>
+                        <option value="60">+60 XP (Épica · 150 pal.)</option>
+                    `
+                    : `
+                        <option value="15">+15 XP (Fácil)</option>
+                        <option value="25" selected>+25 XP (Normal)</option>
+                        <option value="40">+40 XP (Difícil)</option>
+                        <option value="60">+60 XP (Épica)</option>
+                    `;
+
                 return `
                     <div class="glass-card rounded-3xl p-5 sm:p-6 flex flex-col justify-between border border-zinc-800/90">
                         <div>
@@ -1951,6 +2296,7 @@
                                 <div class="flex items-center gap-2.5">
                                     <span class="w-2.5 h-2.5 rounded-full ${meta.colorBg}"></span>
                                     <h3 class="font-extrabold text-white tracking-wide uppercase text-sm">${meta.name}</h3>
+                                    ${meta.requiresJournal ? '<span class="px-2 py-0.5 rounded-md bg-purple-500/15 border border-purple-500/30 text-[10px] font-mono text-purple-300">Bitácora</span>' : ''}
                                 </div>
                                 <span class="text-xs font-mono text-zinc-400">
                                     ${appState.quests.filter(q => q.stat === key && q.completed).length}/${appState.quests.filter(q => q.stat === key).length} completadas
@@ -1965,9 +2311,9 @@
                                 <div class="flex items-center gap-1.5 bg-zinc-950 border border-zinc-800 rounded-xl px-2.5 py-1.5 text-xs text-zinc-400" title="Duración obligatoria (Modo Atadura)">
                                     <i data-lucide="lock" class="w-3.5 h-3.5 text-amber-400 shrink-0"></i>
                                     <select id="select-duration-${key}" class="bg-transparent font-mono text-xs text-zinc-200 outline-none w-full">
-                                        <option value="0">Sin atadura</option>
+                                        <option value="0" ${meta.requiresJournal ? 'selected' : ''}>Sin atadura</option>
                                         <option value="5">5 min</option>
-                                        <option value="10" selected>10 min</option>
+                                        <option value="10" ${!meta.requiresJournal ? 'selected' : ''}>10 min</option>
                                         <option value="15">15 min</option>
                                         <option value="25">25 min</option>
                                         <option value="45">45 min</option>
@@ -1979,10 +2325,7 @@
                                     <input type="time" id="input-time-${key}" class="bg-transparent font-mono text-xs text-zinc-200 outline-none [color-scheme:dark] w-full" />
                                 </div>
                                 <select id="select-xp-${key}" class="bg-zinc-950 border border-zinc-800 rounded-xl px-2.5 py-2 text-xs font-mono text-zinc-300 outline-none">
-                                    <option value="15">+15 XP</option>
-                                    <option value="25" selected>+25 XP</option>
-                                    <option value="40">+40 XP</option>
-                                    <option value="60">+60 XP</option>
+                                    ${xpOptionsHtml}
                                 </select>
                                 <button type="submit" class="px-3.5 py-2 rounded-xl ${meta.colorBg} hover:opacity-90 text-zinc-950 font-extrabold text-xs flex items-center justify-center gap-1 transition active:scale-95 shrink-0">
                                     <i data-lucide="plus" class="w-4 h-4 stroke-[2.5]"></i>
