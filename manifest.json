@@ -1,0 +1,24 @@
+{
+  "name": "ASCEND // Sistema RPG",
+  "short_name": "ASCEND RPG",
+  "description": "Sube de nivel física, mental, espiritual y financieramente.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0a0b10",
+  "theme_color": "#0a0b10",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIj48cmVjdCB3aWR0aD0iNTEyIiBoZWlnaHQ9IjUxMiIgcng9IjExMCIgZmlsbD0iIzBhMGIxMCIvPjxwYXRoIGQ9Ik0yNTYgNzZMNDEyIDM5NkgzMjhMMjU2IDI0NEwxODQgMzk2SDEwMEwyNTYgNzZaIiBmaWxsPSIjMDBmMGZmIi8+PGNpcmNsZSBjeD0iMjU2IiBjeT0iMzY0IiByPSIzMiIgZmlsbD0iI2E4NTVmNyIvPjwvc3ZnPg==",
+      "sizes": "192x192",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIj48cmVjdCB3aWR0aD0iNTEyIiBoZWlnaHQ9IjUxMiIgcng9IjExMCIgZmlsbD0iIzBhMGIxMCIvPjxwYXRoIGQ9Ik0yNTYgNzZMNDEyIDM5NkgzMjhMMjU2IDI0NEwxODQgMzk2SDEwMEwyNTYgNzZaIiBmaWxsPSIjMDBmMGZmIi8+PGNpcmNsZSBjeD0iMjU2IiBjeT0iMzY0IiByPSIzMiIgZmlsbD0iI2E4NTVmNyIvPjwvc3ZnPg==",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
